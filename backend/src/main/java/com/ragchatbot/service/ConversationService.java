@@ -113,8 +113,8 @@ public class ConversationService {
 	 * {@code attachments} 행을 기준으로 도는데 cascade 로 그 행이 사라졌기 때문임.
 	 *
 	 * <p><b>그 잔류는 저장소 스캔 패스가 지움</b> - {@link FileService#cleanupUnreferencedFiles} 가
-	 * 파일 쪽에서 돌며 <i>가리키는 행이 없는</i> 것을 회수하고, {@code OrphanCleanupScheduler} 가 매시
-	 * 정각 2차 패스로 부름. 즉 여기서 나는 경고는 <b>영구 손실이 아니라 회수 대기</b>임
+	 * 파일 쪽에서 돌며 <i>가리키는 행이 없는</i> 것을 회수하고, {@code OrphanCleanupScheduler} 가 2차 패스로
+	 * 부름(기본 매시 정각, ORPHAN_CLEANUP_CRON). 즉 여기서 나는 경고는 <b>영구 손실이 아니라 회수 대기</b>임
 	 * ({@code FileFlowTest.unreferenced_old_file_is_removed_by_scan} 가 이 경로를 잠금).
 	 */
 	public void delete(UUID userId, UUID conversationId) {

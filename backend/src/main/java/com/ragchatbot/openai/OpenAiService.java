@@ -80,7 +80,7 @@ public interface OpenAiService {
 	 * 스트리밍 채팅. 토큰을 onToken으로 흘리고(ChatService 가 SSE 로 내보냄) 완료 시 결과 반환.
 	 * onStage는 실제로 통과한 경계에서만 호출함 - 근거가 없으면 그 단계를 보내지 않음(REQ-RAG-004).
 	 * 두 번째 인자는 그 단계가 참조한 자료명이며 근거가 없으면 빈 리스트임.
-	 * OpenAI 실 호출은 여기 뒤에만 존재함(키 비노출).
+	 * OpenAI 실 호출은 이 인터페이스 뒤에만 존재함(키 비노출) - 아래 문서 업로드 · 상태 · 삭제 · 목록도 같음.
 	 */
 	ChatCompletion streamChat(ChatInput input, Consumer<String> onToken, BiConsumer<Stage, List<String>> onStage);
 

@@ -164,16 +164,17 @@ public class OpenAiMockService implements OpenAiService {
 		return List.copyOf(mockDocuments.values());
 	}
 
-	/** File 은 지워지고 스토어 연결만 남은 상태(#271) - 실 API 에서 `GET /files/{id}` 가 404 인 경우와 같은 모양 */
+	/** 테스트용 - File 은 지워지고 스토어 연결만 남은 상태(#271) - 실 API 에서 `GET /files/{id}` 가 404 인 경우와 같은 모양 */
 	public void simulateFileGone(String fileId) {
 		mockDocuments.computeIfPresent(fileId, (id, f) -> new StoreFile(id, f.vectorStoreId(), null, 0, StoreFile.MISSING));
 	}
 
+	/** 테스트용 - 직전 호출에 전달된 첨부 수 */
 	public int lastAttachmentCount() {
 		return lastAttachmentCount;
 	}
 
-	/** 직전 호출에 전달된 이전 턴들(오래된 것부터). 이력이 실제로 붙었는지 검증용 */
+	/** 테스트용 - 직전 호출에 전달된 이전 턴들(오래된 것부터). 이력이 실제로 붙었는지 검증용 */
 	public List<Turn> lastHistory() {
 		return lastHistory;
 	}

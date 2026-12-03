@@ -280,7 +280,7 @@ export function useChat() {
 
   const selectConversation = useCallback(
     async (id: string) => {
-      // 답을 받는 중인 지금 대화를 다시 누르면 아무것도 하지 않는다(#359) - 모바일에서 서랍을 열었다가
+      // 답을 받는 중인 지금 대화를 다시 누르면 아무것도 하지 않는다(#359) - 모바일에서 드로어를 열었다가
       // 지금 대화를 눌러 돌아오는 것이 자연스러운데, 그대로 두면 스트림이 끊겨 답이 중단으로 저장된다
       if (id === activeId && abortRef.current) return
       abortActiveStream()

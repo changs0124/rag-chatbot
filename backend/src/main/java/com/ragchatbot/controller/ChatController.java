@@ -19,7 +19,8 @@ import com.ragchatbot.service.SseHeartbeat;
 import com.ragchatbot.dto.ChatDtos.ChatRequest;
 
 /**
- * 채팅 - SSE 스트리밍(meta→stage*→token*→citations→done).
+ * 채팅 - SSE 스트리밍(meta→stage*→token*→citations→done, 도중 오류면 error 로 끝남).
+ * 첫 토큰 전 무음 구간에는 주석 줄 {@code :keepalive} 가 끼어든다({@link com.ragchatbot.service.SseHeartbeat}).
  * 레이트리밋·검증은 동기로 먼저 처리(429/400/404를 정상 HTTP로), 그 후 비동기 스트리밍.
  */
 @RestController
