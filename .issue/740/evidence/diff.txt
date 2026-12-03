@@ -1,0 +1,122 @@
+diff --git a/backend/src/main/java/com/ragchatbot/controller/ChatController.java b/backend/src/main/java/com/ragchatbot/controller/ChatController.java
+index 2a2d5fa4..725945de 100644
+--- a/backend/src/main/java/com/ragchatbot/controller/ChatController.java
++++ b/backend/src/main/java/com/ragchatbot/controller/ChatController.java
+@@ -19,7 +19,8 @@ import com.ragchatbot.service.SseHeartbeat;
+ import com.ragchatbot.dto.ChatDtos.ChatRequest;
+ 
+ /**
+- * 채팅 - SSE 스트리밍(meta→stage*→token*→citations→done).
++ * 채팅 - SSE 스트리밍(meta→stage*→token*→citations→done, 도중 오류면 error 로 끝남).
++ * 첫 토큰 전 무음 구간에는 주석 줄 {@code :keepalive} 가 끼어든다({@link com.ragchatbot.service.SseHeartbeat}).
+  * 레이트리밋·검증은 동기로 먼저 처리(429/400/404를 정상 HTTP로), 그 후 비동기 스트리밍.
+  */
+ @RestController
+diff --git a/backend/src/main/java/com/ragchatbot/openai/OpenAiMockService.java b/backend/src/main/java/com/ragchatbot/openai/OpenAiMockService.java
+index d18bba1b..6f6efc36 100644
+--- a/backend/src/main/java/com/ragchatbot/openai/OpenAiMockService.java
++++ b/backend/src/main/java/com/ragchatbot/openai/OpenAiMockService.java
+@@ -164,16 +164,17 @@ public class OpenAiMockService implements OpenAiService {
+ 		return List.copyOf(mockDocuments.values());
+ 	}
+ 
+-	/** File 은 지워지고 스토어 연결만 남은 상태(#271) - 실 API 에서 `GET /files/{id}` 가 404 인 경우와 같은 모양 */
++	/** 테스트용 - File 은 지워지고 스토어 연결만 남은 상태(#271) - 실 API 에서 `GET /files/{id}` 가 404 인 경우와 같은 모양 */
+ 	public void simulateFileGone(String fileId) {
+ 		mockDocuments.computeIfPresent(fileId, (id, f) -> new StoreFile(id, f.vectorStoreId(), null, 0, StoreFile.MISSING));
+ 	}
+ 
++	/** 테스트용 - 직전 호출에 전달된 첨부 수 */
+ 	public int lastAttachmentCount() {
+ 		return lastAttachmentCount;
+ 	}
+ 
+-	/** 직전 호출에 전달된 이전 턴들(오래된 것부터). 이력이 실제로 붙었는지 검증용 */
++	/** 테스트용 - 직전 호출에 전달된 이전 턴들(오래된 것부터). 이력이 실제로 붙었는지 검증용 */
+ 	public List<Turn> lastHistory() {
+ 		return lastHistory;
+ 	}
+diff --git a/backend/src/main/java/com/ragchatbot/openai/OpenAiRealService.java b/backend/src/main/java/com/ragchatbot/openai/OpenAiRealService.java
+index 391779a4..476f8280 100644
+--- a/backend/src/main/java/com/ragchatbot/openai/OpenAiRealService.java
++++ b/backend/src/main/java/com/ragchatbot/openai/OpenAiRealService.java
+@@ -382,7 +382,7 @@ public class OpenAiRealService implements OpenAiService {
+ 	 * 끝날 때까지 쥐고 있었다. 10MB x 5장이면 요청 하나가 66.7MB 를 스트림 내내 들고, 만드는 순간에는 원본 ·
+ 	 * 인코딩 배열 · 문자열 · 이어 붙인 문자열이 장마다 겹친다. 운영 힙(약 643MB)에서 그런 채팅 8개가 동시에 돌면
+ 	 * OOM 이었고, ExitOnOutOfMemoryError 라 JVM 이 내려가 다른 스트림까지 끊긴다(실측 .issue/552/evidence).
+-	 * 흘려 보내면 요청 하나가 쥐는 것은 첨부 크기와 무관한 버퍼뿐이라, 동시 스트림 상한(16)을 꽉 채워도 힙이
++	 * 흘려 보내면 요청 하나가 쥐는 것은 첨부 크기와 무관한 버퍼뿐이라, 동시 스트림 상한(기본 16, CHAT_MAX_CONCURRENT_STREAMS)을 꽉 채워도 힙이
+ 	 * 첨부 때문에 늘지 않는다 - 그래서 첨부 바이트 총량 상한은 따로 두지 않는다.
+ 	 *
+ 	 * <p>표식은 요청마다 무작위라 사용자 텍스트와 겹치지 않는다. 본문은 지금도 chunked 로 나가므로 전송 방식은
+diff --git a/backend/src/main/java/com/ragchatbot/openai/OpenAiService.java b/backend/src/main/java/com/ragchatbot/openai/OpenAiService.java
+index de68d554..5d7dabb2 100644
+--- a/backend/src/main/java/com/ragchatbot/openai/OpenAiService.java
++++ b/backend/src/main/java/com/ragchatbot/openai/OpenAiService.java
+@@ -80,7 +80,7 @@ public interface OpenAiService {
+ 	 * 스트리밍 채팅. 토큰을 onToken으로 흘리고(ChatService 가 SSE 로 내보냄) 완료 시 결과 반환.
+ 	 * onStage는 실제로 통과한 경계에서만 호출함 - 근거가 없으면 그 단계를 보내지 않음(REQ-RAG-004).
+ 	 * 두 번째 인자는 그 단계가 참조한 자료명이며 근거가 없으면 빈 리스트임.
+-	 * OpenAI 실 호출은 여기 뒤에만 존재함(키 비노출).
++	 * OpenAI 실 호출은 이 인터페이스 뒤에만 존재함(키 비노출) - 아래 문서 업로드 · 상태 · 삭제 · 목록도 같음.
+ 	 */
+ 	ChatCompletion streamChat(ChatInput input, Consumer<String> onToken, BiConsumer<Stage, List<String>> onStage);
+ 
+diff --git a/backend/src/main/java/com/ragchatbot/service/ChatConcurrencyLimiter.java b/backend/src/main/java/com/ragchatbot/service/ChatConcurrencyLimiter.java
+index a411caa0..2d951d8d 100644
+--- a/backend/src/main/java/com/ragchatbot/service/ChatConcurrencyLimiter.java
++++ b/backend/src/main/java/com/ragchatbot/service/ChatConcurrencyLimiter.java
+@@ -61,10 +61,12 @@ public class ChatConcurrencyLimiter {
+ 		perUser.computeIfPresent(userId, (k, v) -> v <= 1 ? null : v - 1);
+ 	}
+ 
++	/** 테스트용 - 지금 열린 스트림 수 */
+ 	synchronized int activeCount() {
+ 		return active;
+ 	}
+ 
++	/** 테스트용 - 스트림을 쥔 사용자 수 */
+ 	synchronized int trackedUsers() {
+ 		return perUser.size();
+ 	}
+diff --git a/backend/src/main/java/com/ragchatbot/service/ConversationService.java b/backend/src/main/java/com/ragchatbot/service/ConversationService.java
+index fb94ae07..912125b5 100644
+--- a/backend/src/main/java/com/ragchatbot/service/ConversationService.java
++++ b/backend/src/main/java/com/ragchatbot/service/ConversationService.java
+@@ -113,8 +113,8 @@ public class ConversationService {
+ 	 * {@code attachments} 행을 기준으로 도는데 cascade 로 그 행이 사라졌기 때문임.
+ 	 *
+ 	 * <p><b>그 잔류는 저장소 스캔 패스가 지움</b> - {@link FileService#cleanupUnreferencedFiles} 가
+-	 * 파일 쪽에서 돌며 <i>가리키는 행이 없는</i> 것을 회수하고, {@code OrphanCleanupScheduler} 가 매시
+-	 * 정각 2차 패스로 부름. 즉 여기서 나는 경고는 <b>영구 손실이 아니라 회수 대기</b>임
++	 * 파일 쪽에서 돌며 <i>가리키는 행이 없는</i> 것을 회수하고, {@code OrphanCleanupScheduler} 가 2차 패스로
++	 * 부름(기본 매시 정각, ORPHAN_CLEANUP_CRON). 즉 여기서 나는 경고는 <b>영구 손실이 아니라 회수 대기</b>임
+ 	 * ({@code FileFlowTest.unreferenced_old_file_is_removed_by_scan} 가 이 경로를 잠금).
+ 	 */
+ 	public void delete(UUID userId, UUID conversationId) {
+diff --git a/frontend/src/components/chat/Composer.tsx b/frontend/src/components/chat/Composer.tsx
+index 4ee89c9e..94447c76 100644
+--- a/frontend/src/components/chat/Composer.tsx
++++ b/frontend/src/components/chat/Composer.tsx
+@@ -509,7 +509,7 @@ function DraftCard({
+           {/* 바탕이 임의의 이미지라 최악(흰 이미지)을 기준으로 잰다 - 스크림 75% 에서 highlight 8.34
+               (아이콘 기준 3.0). 화면 색과 무관한 고정 어두운 면이라 danger 를 쓰면 1.06 으로 무너진다 */}
+           <IconAlert className="h-4 w-4 text-highlight" />
+-          {/* 누르는 영역을 높이 24px 이상(`min-h-6` + `px-2`)으로(#646 터치 타깃, WCAG 2.5.8) - 글자 10px 밑줄 링크는 손가락으로 맞히기 어렵다 */}
++          {/* 누르는 영역을 높이 24px 이상(`min-h-6` + `px-2`)으로(#646 터치 타깃, WCAG 2.5.8) - 글자 11px 밑줄 링크는 손가락으로 맞히기 어렵다 */}
+           <button type="button" onClick={onRetry} className="min-h-6 rounded-md px-2 text-[11px] font-medium underline">
+             재시도
+           </button>
+diff --git a/frontend/src/hooks/useChat.ts b/frontend/src/hooks/useChat.ts
+index 83cf22a0..c31b4cd9 100644
+--- a/frontend/src/hooks/useChat.ts
++++ b/frontend/src/hooks/useChat.ts
+@@ -280,7 +280,7 @@ export function useChat() {
+ 
+   const selectConversation = useCallback(
+     async (id: string) => {
+-      // 답을 받는 중인 지금 대화를 다시 누르면 아무것도 하지 않는다(#359) - 모바일에서 서랍을 열었다가
++      // 답을 받는 중인 지금 대화를 다시 누르면 아무것도 하지 않는다(#359) - 모바일에서 드로어를 열었다가
+       // 지금 대화를 눌러 돌아오는 것이 자연스러운데, 그대로 두면 스트림이 끊겨 답이 중단으로 저장된다
+       if (id === activeId && abortRef.current) return
+       abortActiveStream()
