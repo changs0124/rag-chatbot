@@ -1,0 +1,66 @@
+diff --git a/docs/02_architecture/frontend.md b/docs/02_architecture/frontend.md
+index e50bd179..8d3afd86 100644
+--- a/docs/02_architecture/frontend.md
++++ b/docs/02_architecture/frontend.md
+@@ -9,10 +9,11 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
+ |------|------|
+ | `frontend/src/pages/` | 라우트 단위 화면 — `LoginPage` · `ChatPage` · `MyPage` · `AdminDocumentsPage` · `AdminUsersPage` |
+ | `frontend/src/components/` | 재사용 컴포넌트. 기능이 커지면 `components/chat/` 처럼 하위 폴더 |
+-| `frontend/src/hooks/` | 도메인 훅 — `useChat.ts` 와, 그것이 쓰는 진행 단계 표시 큐 `useStageQueue.ts` |
++| `frontend/src/hooks/` | 도메인 훅 — `useChat.ts` 와, 그것이 쓰는 진행 단계 표시 큐 `useStageQueue.ts` · 모달 · 드로어의 포커스 가두기와 복귀 `useModalFocus.ts` |
+ | `frontend/src/lib/` | `api.ts`(fetch 래퍼·토큰) · `endpoints.ts`(엔드포인트 함수·SSE 파서) · `types.ts`(공유 타입) · `limits.ts`(서버 상한과 맞춘 입력 상한 — 이름 · 첨부 수 · 본문 · 제목, 사본은 여기 한 곳, #483) · `docFigures.ts`(그림 표식 파서) · `conversationPrefetch.ts`(새로고침 때 대화 목록을 me 와 함께 미리 받기, #694 · 실패하면 새로 받기 #701) |
+ | `frontend/src/auth/` | Context Provider |
+ | `frontend/src/test/` | Vitest 셋업(`setup.ts`) · 테스트 공유 픽스처(`fixtures.ts`) |
++| `frontend/src/` 바로 아래 | 진입점 `main.tsx` · 라우트 표 `App.tsx` · 전역 CSS 와 디자인 토큰 `index.css` · 저장소 전체 규칙 테스트(`theme-tokens` · `no-emoji` · `scrollbar` · `vercel-config` `.test.ts`) |
+ 
+ ## 라우팅
+ 
+diff --git a/docs/04_tasks/current-sprint.md b/docs/04_tasks/current-sprint.md
+index 464a15c3..71fd1bee 100644
+--- a/docs/04_tasks/current-sprint.md
++++ b/docs/04_tasks/current-sprint.md
+@@ -12,6 +12,6 @@
+ 
+ ## 다음 후보
+ 
+-- 첫 토큰 전 heartbeat(이슈 미등록) — 채팅 끊김 감지(운영 실측 3.2~5.9초)가 프론트 재확인 창 8초(#501)를 넘는 드문 경우를 없앤다. 그 밖 후보는 [frontend](../02_architecture/frontend.md) 「스트리밍 UI 규칙」 의 남은 한계와 [backlog.md](./backlog.md) 에서 고른다.
++- 첫 토큰 전 끊김 신호(이슈 미등록) — 채팅 끊김 감지(운영 실측 3.2~5.9초)가 프론트 재확인 창 8초(#501)를 넘는 드문 경우를 없앤다. #713 의 20초 `:keepalive` 와는 목적이 다르다 — 그것은 Cloudflare 의 무음 끊김을 막는 주석 줄이고 전송 실패를 삼키며 프론트가 버린다. 이 후보는 프론트가 끊김을 더 일찍 알아챌 신호다. 그 밖 후보는 [frontend](../02_architecture/frontend.md) 「스트리밍 UI 규칙」 의 남은 한계와 [backlog.md](./backlog.md) 에서 고른다.
+ 
+ [#105](https://github.com/changs0124/rag-chatbot/issues/105) 는 「지금 고치지 않는다」 로 판정한 리뷰 항목의 영구 기록(`wontfix`)이라 열린 이슈 수를 셀 때 묶지 않는다.
+diff --git a/docs/CONVENTIONS.md b/docs/CONVENTIONS.md
+index b0cba06c..9ca21277 100644
+--- a/docs/CONVENTIONS.md
++++ b/docs/CONVENTIONS.md
+@@ -59,7 +59,9 @@
+ 
+ ### 컴포넌트 패턴
+ - 함수형 컴포넌트 + `export default function Xxx()`. 파일명 PascalCase(`ConfirmModal.tsx`).
+-- Props는 파일 안에 `interface XxxProps`로 선언한다.
++  예외 둘 : `ErrorBoundary` 는 오류 경계라 클래스(`export default class`), `Sidebar` 는 `export default memo(function Sidebar…)`.
++- Props 는 함수 시그니처의 인라인 타입(`}: { … }`)이 기본이다(`Composer` · `MessageList` · `ImageLightbox` 등 대부분).
++  공통 부품처럼 받는 값이 많거나 다른 타입과 합치면 파일 안에 `interface`/`type XxxProps` 로 뺀다(`BackLink` · `Logo` · `PageShell` · `TextInput` · `icons`).
+ - 유틸·훅 파일은 camelCase(`useChat.ts`), 상수는 UPPER_SNAKE_CASE(`STAGE_MIN_MS`).
+ 
+ ### 상태관리
+@@ -101,7 +103,7 @@
+   프론트는 이 스크립트가 `vitest-report.json` 을 **읽기만 하므로** 리포트를 먼저 다시 만든다. `check-all.sh` 는 두 함정을 다 피해서 부른다.
+ - `scripts/check-shell-syntax.sh` 가 **추적되는 셸 전부**(`git ls-files '*.sh'` + `case-floors.env`)에 `bash -n` 을 돌린다(#136).
+   목록은 손으로 관리하지 않고, 검사한 개수를 출력한다. `check-all.sh` 와 CI `static` 잡 **양쪽에서 제일 먼저** 돈다.
+-- `scripts/check-shell-lint.sh` 가 같은 대상에 **`shellcheck -x`** 를 돌린다(#145). **경고 0 을 유지한다.**
++- `scripts/check-shell-lint.sh` 가 같은 대상에 **`shellcheck -x`** 를 돌린다(#145). 단 `case-floors.env` 는 뺀다 — 셸 조각이라 혼자서는 셸 종류를 못 정하고, 소싱하는 `check-case-floor.sh` 를 `-x` 로 볼 때 함께 검사된다. **경고 0 을 유지한다.**
+   억제는 이유 한 줄과 함께 쓴다(`# shellcheck disable=SCxxxx` 바로 위에 한국어 한 줄). 로컬에 없으면 **"통과"가 아니라 "모름"** 으로 찍힌다.
+ - `scripts/check-merge-markers.sh` 가 줄 맨 앞의 **병합 충돌 표시**(`<<<<<<< ` · `>>>>>>> ` · `||||||| `)를 추적 중인 파일과 추적 전 새 파일에서 찾는다(#210).
+ - `scripts/check-doc-refs.sh`가 `docs/`·`README.md`의 참조 실재를 검사한다. **없는 파일 경로를 문서에 적으면 CI가 실패한다.**
+diff --git a/docs/INDEX.md b/docs/INDEX.md
+index c833936d..b25a945d 100644
+--- a/docs/INDEX.md
++++ b/docs/INDEX.md
+@@ -27,7 +27,7 @@
+ | [디자인 시스템](./02_architecture/design-system.md) | 색 토큰 · 타이포 · 모션 · 컴포넌트 규칙 |
+ | [Conventions](./CONVENTIONS.md) | 코드 스타일 & 패턴 규칙 |
+ | [Feedback](./FEEDBACK.md) | 다건 수정 요청을 모아 한 번에 전달 |
+-| [Current Tasks](./04_tasks/current-sprint.md) | 현재 진행 중 작업 |
++| [Current Tasks](./04_tasks/current-sprint.md) | 지켜보는 것(드문 관측) · 다음 후보 — 진행 중 작업은 GitHub 이슈 |
+ | [Backlog](./04_tasks/backlog.md) | 코드베이스에서 확인된 미결 항목 |
+ | [Changelog](./06_changelog/CHANGELOG.md) | 변경 이력 |
+ 
