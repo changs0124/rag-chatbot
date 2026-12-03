@@ -59,7 +59,9 @@
 
 ### 컴포넌트 패턴
 - 함수형 컴포넌트 + `export default function Xxx()`. 파일명 PascalCase(`ConfirmModal.tsx`).
-- Props는 파일 안에 `interface XxxProps`로 선언한다.
+  예외 둘 : `ErrorBoundary` 는 오류 경계라 클래스(`export default class`), `Sidebar` 는 `export default memo(function Sidebar…)`.
+- Props 는 함수 시그니처의 인라인 타입(`}: { … }`)이 기본이다(`Composer` · `MessageList` · `ImageLightbox` 등 대부분).
+  공통 부품처럼 받는 값이 많거나 다른 타입과 합치면 파일 안에 `interface`/`type XxxProps` 로 뺀다(`BackLink` · `Logo` · `PageShell` · `TextInput` · `icons`).
 - 유틸·훅 파일은 camelCase(`useChat.ts`), 상수는 UPPER_SNAKE_CASE(`STAGE_MIN_MS`).
 
 ### 상태관리
@@ -101,7 +103,7 @@
   프론트는 이 스크립트가 `vitest-report.json` 을 **읽기만 하므로** 리포트를 먼저 다시 만든다. `check-all.sh` 는 두 함정을 다 피해서 부른다.
 - `scripts/check-shell-syntax.sh` 가 **추적되는 셸 전부**(`git ls-files '*.sh'` + `case-floors.env`)에 `bash -n` 을 돌린다(#136).
   목록은 손으로 관리하지 않고, 검사한 개수를 출력한다. `check-all.sh` 와 CI `static` 잡 **양쪽에서 제일 먼저** 돈다.
-- `scripts/check-shell-lint.sh` 가 같은 대상에 **`shellcheck -x`** 를 돌린다(#145). **경고 0 을 유지한다.**
+- `scripts/check-shell-lint.sh` 가 같은 대상에 **`shellcheck -x`** 를 돌린다(#145). 단 `case-floors.env` 는 뺀다 — 셸 조각이라 혼자서는 셸 종류를 못 정하고, 소싱하는 `check-case-floor.sh` 를 `-x` 로 볼 때 함께 검사된다. **경고 0 을 유지한다.**
   억제는 이유 한 줄과 함께 쓴다(`# shellcheck disable=SCxxxx` 바로 위에 한국어 한 줄). 로컬에 없으면 **"통과"가 아니라 "모름"** 으로 찍힌다.
 - `scripts/check-merge-markers.sh` 가 줄 맨 앞의 **병합 충돌 표시**(`<<<<<<< ` · `>>>>>>> ` · `||||||| `)를 추적 중인 파일과 추적 전 새 파일에서 찾는다(#210).
 - `scripts/check-doc-refs.sh`가 `docs/`·`README.md`의 참조 실재를 검사한다. **없는 파일 경로를 문서에 적으면 CI가 실패한다.**

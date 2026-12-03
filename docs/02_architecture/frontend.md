@@ -9,10 +9,11 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
 |------|------|
 | `frontend/src/pages/` | 라우트 단위 화면 — `LoginPage` · `ChatPage` · `MyPage` · `AdminDocumentsPage` · `AdminUsersPage` |
 | `frontend/src/components/` | 재사용 컴포넌트. 기능이 커지면 `components/chat/` 처럼 하위 폴더 |
-| `frontend/src/hooks/` | 도메인 훅 — `useChat.ts` 와, 그것이 쓰는 진행 단계 표시 큐 `useStageQueue.ts` |
+| `frontend/src/hooks/` | 도메인 훅 — `useChat.ts` 와, 그것이 쓰는 진행 단계 표시 큐 `useStageQueue.ts` · 모달 · 드로어의 포커스 가두기와 복귀 `useModalFocus.ts` |
 | `frontend/src/lib/` | `api.ts`(fetch 래퍼·토큰) · `endpoints.ts`(엔드포인트 함수·SSE 파서) · `types.ts`(공유 타입) · `limits.ts`(서버 상한과 맞춘 입력 상한 — 이름 · 첨부 수 · 본문 · 제목, 사본은 여기 한 곳, #483) · `docFigures.ts`(그림 표식 파서) · `conversationPrefetch.ts`(새로고침 때 대화 목록을 me 와 함께 미리 받기, #694 · 실패하면 새로 받기 #701) |
 | `frontend/src/auth/` | Context Provider |
 | `frontend/src/test/` | Vitest 셋업(`setup.ts`) · 테스트 공유 픽스처(`fixtures.ts`) |
+| `frontend/src/` 바로 아래 | 진입점 `main.tsx` · 라우트 표 `App.tsx` · 전역 CSS 와 디자인 토큰 `index.css` · 저장소 전체 규칙 테스트(`theme-tokens` · `no-emoji` · `scrollbar` · `vercel-config` `.test.ts`) |
 
 ## 라우팅
 
