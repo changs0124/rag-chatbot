@@ -20,6 +20,7 @@
 ### Docs
 - **첨부 URL 만료 재서명(#558 · #587 · #600)이 들어갔는데 기능 · API 문서와 백로그는 「고치지 않는다 · 알려진 약점 · 미구현」 으로 남아 있던 것을 맞췄다(#738, 12-03 전체 리뷰).** `features.md` 확대 보기 예외 표(만료 → 재서명 · 내려받기 실패 → `role="alert"`) · `api.md` API-GET-006 「만료 뒤」(남은 한계 : 첨부마다 TTL 동안 한 번) · `backlog.md` 「파일 URL 수명」 행 삭제
 - **구조 · 규칙 문서가 지금 코드와 다르게 적힌 곳을 맞췄다(#739, 12-03 전체 리뷰).** `CONVENTIONS.md` 컴포넌트 export 예외 둘(`ErrorBoundary` class · `Sidebar` memo) · Props 는 인라인 시그니처 타입이 기본이고 공통 부품만 `XxxProps` · shellcheck 대상에서 `case-floors.env` 제외 명시, `frontend.md` 폴더 표에 `useModalFocus.ts` 와 `src/` 바로 아래 파일, `current-sprint.md` 첫 토큰 전 후보를 #713 `:keepalive` 와 구분, `INDEX.md` Current Tasks 설명
+- **코드와 어긋난 주석을 바로잡았다 — 동작 변화 없음(#740, 12-03 전체 리뷰).** 백엔드 : SSE 순서에 `error` · `:keepalive` 추가(`ChatController`) · 설정으로 바뀌는 값에 「기본」 표기(동시 스트림 16 · 고아 정리 매시 정각) · `OpenAiService` 실 호출 범위 · 테스트 전용 메서드 5개(`ChatConcurrencyLimiter` · `OpenAiMockService`)에 「테스트용」. 프론트 : `Composer` 주석 10px → 11px · `useChat` 「서랍」 → 「드로어」. diff 22줄 전부 주석 줄
 
 ## [2026-11-18]
 
