@@ -1,0 +1,12 @@
+diff --git a/.issue/429/evidence/comment.md b/.issue/429/evidence/comment.md
+index c5635f05..953f3173 100644
+--- a/.issue/429/evidence/comment.md
++++ b/.issue/429/evidence/comment.md
+@@ -30,6 +30,6 @@
+ ### 검증
+ - `CitationMarkupFilterTest` 16건(신규 9) 통과 — 신규 테스트는 변경 전 코드에서 컴파일 실패(새 API)이고, 동작 차이는 위 측정 출력
+ - `scripts/check-all.sh` : 통과 — 백엔드 347건(하한 347) · 프론트 206건 · 이미지 빌드 · 문서 검사(섹션 참조 1건을 고친 뒤 재실행). 로컬에 도구가 없어 shellcheck · gitleaks · trivy 는 건너뜀(CI 에서 돈다)
+-- 운영 재현은 확률적(0.1%)이라 배포 후 같은 문항 반복으로는 확인하지 않는다. 원자료 iCloud QA `results/2026-10-23-burn/`
++- 운영 재현은 확률적(0.1%)이라 배포 후 같은 문항 반복으로는 확인하지 않는다. 원자료 QA 자료 폴더(공개 저장소 밖 로컬) `QA/results/2026-10-23-burn/`
+ 
+ 원본 출력 : `.issue/429/evidence/{before,after}/probe.txt`
