@@ -1,0 +1,24 @@
+Using Node v24.19.0
+# npm audit report
+
+react-router  8.0.0 - 8.5.0
+Severity: high
+React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering - https://github.com/advisories/GHSA-2rq8-3rm6-2w8f
+React Router: Prototype Pollution via Vendored turbo-stream Deserializer - https://github.com/advisories/GHSA-qhgm-jj2j-75wj
+React Router: Cross-site Scripting due to escapeHtml use in meta refresh HTML attributes - https://github.com/advisories/GHSA-mjj8-rxh9-q8f5
+React Router: Open redirect via tab character in redirect() paths — bypass of the CVE-2026-53669 / CVE-2026-40181 normalization - https://github.com/advisories/GHSA-7m2v-44vx-v55w
+React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling - https://github.com/advisories/GHSA-x8j4-g9rr-8j87
+React Router: Cross-scheme CSRF bypass in Origin validation - https://github.com/advisories/GHSA-8wpx-2pj4-ggvx
+fix available via `npm audit fix`
+node_modules/react-router
+
+ws  8.0.0 - 8.22.2
+Severity: high
+ws: Memory exhaustion DoS via unbounded automatic pong responses - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+fix available via `npm audit fix`
+node_modules/ws
+
+2 high severity vulnerabilities
+
+To address all issues, run:
+  npm audit fix

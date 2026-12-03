@@ -44,7 +44,7 @@ docs/       명세 · 아키텍처 · 태스크 · 변경 이력 (진입점 docs
 
 | 영역 | 스택 |
 |------|------|
-| Frontend | React 19.2 · TypeScript 6.0 · Vite 8.1 · React Router 8.3 · Tailwind CSS 4.3 · react-markdown |
+| Frontend | React 19.2 · TypeScript 6.0 · Vite 8.1 · React Router 8.5 · Tailwind CSS 4.3 · react-markdown |
 | Backend | Java 17 · Spring Boot 4.1.1 · Spring Security · MyBatis 4.1.0 · Flyway 12.4 |
 | Database | PostgreSQL 16 (운영 compose 이미지 `postgres:16-alpine`, 다이제스트 고정) |
 | 외부 연동 | OpenAI Responses API + Vector Store · 모델은 `OPENAI_MODEL`(기본 `gpt-6-sol`) |
