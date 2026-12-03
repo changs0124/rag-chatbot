@@ -61,10 +61,12 @@ public class ChatConcurrencyLimiter {
 		perUser.computeIfPresent(userId, (k, v) -> v <= 1 ? null : v - 1);
 	}
 
+	/** 테스트용 - 지금 열린 스트림 수 */
 	synchronized int activeCount() {
 		return active;
 	}
 
+	/** 테스트용 - 스트림을 쥔 사용자 수 */
 	synchronized int trackedUsers() {
 		return perUser.size();
 	}
