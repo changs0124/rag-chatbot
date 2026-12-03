@@ -12,6 +12,6 @@
 
 ## 다음 후보
 
-- 첫 토큰 전 heartbeat(이슈 미등록) — 채팅 끊김 감지(운영 실측 3.2~5.9초)가 프론트 재확인 창 8초(#501)를 넘는 드문 경우를 없앤다. 그 밖 후보는 [frontend](../02_architecture/frontend.md) 「스트리밍 UI 규칙」 의 남은 한계와 [backlog.md](./backlog.md) 에서 고른다.
+- 첫 토큰 전 끊김 신호(이슈 미등록) — 채팅 끊김 감지(운영 실측 3.2~5.9초)가 프론트 재확인 창 8초(#501)를 넘는 드문 경우를 없앤다. #713 의 20초 `:keepalive` 와는 목적이 다르다 — 그것은 Cloudflare 의 무음 끊김을 막는 주석 줄이고 전송 실패를 삼키며 프론트가 버린다. 이 후보는 프론트가 끊김을 더 일찍 알아챌 신호다. 그 밖 후보는 [frontend](../02_architecture/frontend.md) 「스트리밍 UI 규칙」 의 남은 한계와 [backlog.md](./backlog.md) 에서 고른다.
 
 [#105](https://github.com/changs0124/rag-chatbot/issues/105) 는 「지금 고치지 않는다」 로 판정한 리뷰 항목의 영구 기록(`wontfix`)이라 열린 이슈 수를 셀 때 묶지 않는다.

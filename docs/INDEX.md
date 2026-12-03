@@ -27,7 +27,7 @@
 | [디자인 시스템](./02_architecture/design-system.md) | 색 토큰 · 타이포 · 모션 · 컴포넌트 규칙 |
 | [Conventions](./CONVENTIONS.md) | 코드 스타일 & 패턴 규칙 |
 | [Feedback](./FEEDBACK.md) | 다건 수정 요청을 모아 한 번에 전달 |
-| [Current Tasks](./04_tasks/current-sprint.md) | 현재 진행 중 작업 |
+| [Current Tasks](./04_tasks/current-sprint.md) | 지켜보는 것(드문 관측) · 다음 후보 — 진행 중 작업은 GitHub 이슈 |
 | [Backlog](./04_tasks/backlog.md) | 코드베이스에서 확인된 미결 항목 |
 | [Changelog](./06_changelog/CHANGELOG.md) | 변경 이력 |
 
