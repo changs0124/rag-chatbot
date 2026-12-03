@@ -1,0 +1,6 @@
+✗ high GHSA-2rq8-3rm6-2w8f (react-router) React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering - 허용 목록에 없음
+✗ high GHSA-qhgm-jj2j-75wj (react-router) React Router: Prototype Pollution via Vendored turbo-stream Deserializer - 허용 목록에 없음
+✗ high GHSA-x8j4-g9rr-8j87 (react-router) React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling - 허용 목록에 없음
+✗ high GHSA-37g9-w4hg-h9qr (ws) ws: Memory exhaustion DoS via unbounded automatic pong responses - 허용 목록에 없음
+! GHSA-fc5q-39xc-vjpf 는 더는 잡히지 않는다 - audit-allowlist.json 에서 지운다
+exit=1
