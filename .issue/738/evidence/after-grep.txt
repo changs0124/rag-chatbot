@@ -1,0 +1,1 @@
+docs/01_specs/api.md:403:**만료 뒤** : 페이지를 오래 열어둔 뒤 그려지는 이미지는 만료로 깨질 수 있고, 프론트가 이력(`GET /api/conversations/{id}/messages`)을

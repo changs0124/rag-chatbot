@@ -1,0 +1,5 @@
+docs/01_specs/api.md:403:**알려진 약점** : 페이지를 오래 열어둔 뒤 새로 그려지는 이미지가 만료로 깨질 수 있다.
+docs/01_specs/api.md:404:백로그 「파일 URL 수명」 항목이다.
+docs/01_specs/features.md:129:| 서명 URL 이 만료됨 (TTL `FILE_ACCESS_TOKEN_TTL_MINUTES`, 기본값은 `api.md` API-GET-006) | 고치지 않는다. 백로그 「파일 URL 수명」과 **같은 원인**이라 함께 고치면 원인이 다른 변경이 한 커밋에 섞인다 |
+docs/01_specs/features.md:130:| 내려받기 실패 (만료 · 네트워크) | 저장하지 않고 조용히 끝낸다. 모달은 닫지 않는다 |
+docs/04_tasks/backlog.md:26:| 파일 URL 수명 | 페이지를 오래 열어둔 뒤 새로 그려지는 이미지가 깨질 수 있음 | TTL 연장 vs 만료 시 재발급<br>**권장안(10-16)** : 만료 시 재발급. TTL 연장은 URL 이 로그에 남는 창(#105 §8)을 넓힌다 |
