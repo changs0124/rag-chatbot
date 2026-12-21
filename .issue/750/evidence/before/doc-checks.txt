@@ -1,0 +1,36 @@
+## check-doc-refs
+참조 수집 317건 · 실재 검사 303건
+문서 참조 검사 통과
+## link check
+md files 17 · links checked 105 · broken 6
+  BROKEN docs/ops/changelog.md:860 -> img
+  BROKEN docs/ops/changelog.md:860 -> url
+  BROKEN docs/ops/changelog.md:886 -> url
+  BROKEN docs/ops/changelog.md:2621 -> …
+  BROKEN docs/spec/frontend.md:223 -> url
+  BROKEN docs/spec/frontend.md:224 -> url
+## docs_index
+OK: check; docs=15; index=15
+## 옛 이름
+README.md:96:CI 잡 · 케이스 수 하한 · 게이트 목록은 [CONVENTIONS](docs/guide/conventions.md) 「테스트
+docs/guide/project-overview.md:27:- **스택 · 버전** : [README](../../README.md) 「기술 스택」. CI 잡과 주 
+docs/guide/project-overview.md:60:각 문서의 판단 근거는 남겼다 — 호스트 선정 경위는 [CHANGELOG](..
+docs/ops/tasks/current-sprint.md:17:여기에는 **아직 안 끝난 것만** 둔다. 끝난 일의 경위는 [CHANGELOG
+docs/ops/work-format.md:23:| 배포 | `git-release` | — | 태그 + Release + CHANGELOG.md |
+docs/spec/backend.md:314:운영 실측(2026-10-15, 상한 16 · 측정표는 [CHANGELOG](../ops/changelog.md) 10-15 #278
+docs/spec/backend.md:342:스키마 규칙(소유자 · 변경 방식)은 [CONVENTIONS](../guide/conventions.md) 「스�
+docs/spec/backend.md:427:설정값을 두는 형태와 기본값을 일부러 비우는 값은 [CONVENTIONS](../guide/co
+docs/spec/backend.md:478:동시에 만족하는 무료 PaaS 가 없어 자체 호스팅 단일 서버로 간다. 대안�
+docs/spec/erd.md:292:마이그레이션을 고치지 않고 새 파일로 더하는 규칙은 [CONVENTIONS](../guide/con
+docs/spec/frontend.md:226:- **`Markdown` 은 `React.lazy` 로 지연 로딩한다(#417).** react-markdown · remark 묶�
+docs/spec/frontend.md:272:- 스타일 도구 규칙은 [CONVENTIONS](../guide/conventions.md) 「스타일」. **시각 
+docs/spec/frontend.md:304:도구와 테스트 파일을 두는 자리는 [CONVENTIONS](../guide/conventions.md) 「테�
+docs/spec/live-integration.md:53:실 응답 검증(2026-09-22, #184)과 운영 투입(2026-10-06)은 끝났다 — 경�
+docs/spec/overview.md:111:스키마(ER 다이어그램 · 컬럼 · 인덱스 · 마이그레이션 이력)는 [erd.md](
+## 줄 수
+  3328 461972 docs/ops/changelog.md
+    75   4003 docs/ops/work-format.md
+    77   5244 docs/guide/project-overview.md
+    39   3286 docs/ops/tasks/backlog.md
+    31   2287 docs/ops/tasks/current-sprint.md
+  3550 476792 total
