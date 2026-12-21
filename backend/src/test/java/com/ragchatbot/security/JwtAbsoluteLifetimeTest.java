@@ -79,19 +79,15 @@ class JwtAbsoluteLifetimeTest extends AbstractPgIntegrationTest {
 		assertThat(JWT.decode(refreshed).getClaim("auth_time").asLong()).isEqualTo(authTime);
 	}
 
-	/**
-	 * auth_time 이 없는 옛 토큰은 iat 를 인증 시각으로 본다. 배포 순간 이미 나가 있는 토큰이 한꺼번에 재발급을 잃으면
-	 * 활동 중인 사용자 전원이 두 시간 안에 로그아웃된다. 재발급본에는 그 iat 가 auth_time 으로 옮겨 적힌다
-	 */
+	/** auth_time 이 없는 토큰은 절대 수명을 셀 수 없어 재발급하지 않는다 - 인증은 통과하고 만료되면 재로그인이다 */
 	@Test
-	void legacy_token_without_auth_time_uses_iat() {
-		DecodedJWT login = JWT.decode(createUser("abs-legacy@b.com"));
-		String legacy = sign(login, null);
-		long iat = JWT.decode(legacy).getIssuedAtAsInstant().getEpochSecond();
+	void token_without_auth_time_is_not_refreshed() {
+		DecodedJWT login = JWT.decode(createUser("abs-no-auth-time@b.com"));
+		String token = sign(login, null);
 
-		String refreshed = me(legacy).getHeaders().getFirst(JwtAuthenticationFilter.REFRESH_HEADER);
+		var res = me(token);
 
-		assertThat(refreshed).isNotBlank();
-		assertThat(JWT.decode(refreshed).getClaim("auth_time").asLong()).isEqualTo(iat);
+		assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(res.getHeaders().getFirst(JwtAuthenticationFilter.REFRESH_HEADER)).isNull();
 	}
 }
