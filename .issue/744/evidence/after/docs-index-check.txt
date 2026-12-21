@@ -1,0 +1,2 @@
+OK: check; docs=16; index=16
+exit=0

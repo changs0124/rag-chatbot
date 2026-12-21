@@ -1,0 +1,17 @@
+docs/guide/conventions.md
+docs/guide/project-overview.md
+docs/ops/changelog.md
+docs/ops/feedback.md
+docs/ops/tasks/backlog.md
+docs/ops/tasks/current-sprint.md
+docs/ops/work-format.md
+docs/spec/api.md
+docs/spec/assets/favicon-source.png
+docs/spec/backend.md
+docs/spec/design-system.md
+docs/spec/erd.md
+docs/spec/features.md
+docs/spec/frontend.md
+docs/spec/live-integration.md
+docs/spec/overview.md
+docs/spec/requirements.md
