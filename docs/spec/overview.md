@@ -13,7 +13,7 @@ keywords:
 - 단일 인스턴스
 - 외부 연동
 related_files: []
-last_updated: '2026-10-28'
+last_updated: '2026-12-21'
 ---
 # Architecture Overview
 
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ## 데이터 모델
 
-스키마(ER 다이어그램 · 컬럼 · 인덱스 · 마이그레이션 이력)는 [erd.md](erd.md), 규칙은 [CONVENTIONS](../guide/conventions.md) 「스키마」,
+스키마(ER 다이어그램 · 컬럼 · 인덱스 · 마이그레이션 이력)는 [erd.md](erd.md), 규칙은 [conventions.md](../guide/conventions.md) 「스키마」,
 그렇게 정한 이유는 [backend](./backend.md) 「DB 스키마」가 정본이다.
 
 ## 외부 연동

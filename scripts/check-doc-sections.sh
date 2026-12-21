@@ -18,7 +18,7 @@
 #     둘 사이에 공백만 허용해서 **조용히 수집에서 빠진다.** 넓히면 이번엔 오탐이 난다 - 그 대상은
 #     `features.md` FEAT-ADMIN-002 에서 헤딩이 아니라 **굵은글씨**라, 잡으려면 has_section() 도 굵은 라벨을
 #     보도록 넓혀야 한다. 근거가 이 한 건뿐이라 지금은 넓히지 않는다(#65)
-#   - `docs/ops/changelog.md` — 이력 서술이라 당시 이름이 맞다
+#   - `docs/ops/changelog.md` · `changelog-archive.md` — 이력 서술이라 당시 이름이 맞다
 #
 # 헤딩 접미를 견딘다 : 문서가 「배포」라 적고 실제 헤딩이 `## 배포 (Vercel)` 인 경우가 있다.
 # 정확 일치만 보면 오탐이 나므로 **헤딩이 섹션 이름으로 시작하면 통과**로 본다.
@@ -102,7 +102,7 @@ has_section() {
 # shellcheck disable=SC2016
 PATTERN='(\[[^]]*\]\([^)]+\.md[^)]*\)|`[^`]+\.md`)[[:space:]]*「.*'
 matches="$(grep -rHnoE "$PATTERN" "${paths[@]}" --include='*.md' 2>/dev/null \
-	| grep -v '^docs/ops/changelog\.md:' || true)"
+	| grep -vE '^docs/ops/changelog(-archive)?\.md:' || true)"
 
 if [ -n "$matches" ]; then
 	while IFS= read -r hit; do

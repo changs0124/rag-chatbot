@@ -18,7 +18,7 @@ related_files:
 - backend/src/main/java/com/ragchatbot/openai
 - scripts/claims
 - scripts/doc-figures
-last_updated: '2026-11-24'
+last_updated: '2026-12-21'
 ---
 # OpenAI 실 연동 투입 절차
 
@@ -50,7 +50,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.openai.com/v1/vector_stores
 
 ## 0. 현재 상태
 
-실 응답 검증(2026-09-22, #184)과 운영 투입(2026-10-06)은 끝났다 — 경위는 [CHANGELOG](../ops/changelog.md).
+실 응답 검증(2026-09-22, #184)과 운영 투입(2026-10-06)은 끝났다 — 경위는 [changelog.md](../ops/changelog.md).
 지금 운영 모델은 `OPENAI_MODEL` 기본값(#277)이고, 키 · 스토어 ID 는 운영 서버 `backend/.env` 에만 있다.
 
 ## 1. 준비물

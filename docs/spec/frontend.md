@@ -17,7 +17,7 @@ keywords:
 - 테스트
 related_files:
 - frontend/src
-last_updated: '2026-12-03'
+last_updated: '2026-12-21'
 ---
 # Frontend Architecture
 
@@ -223,7 +223,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
   **마크다운 이미지(`![](url)`)도 그리지 않는다**(#359, 바깥 주소를 곧바로 불러 값이 새는 길) — 자리에는 **alt 문구만** 글자로 남긴다(#365, 이미지를 감싼 링크가 빈 링크로 남지 않게) ·
   **마크다운 링크(`[글](url)`)도 누를 수 없는 글자로 그린다**(#414, 모델 출력에 실린 바깥 주소로 한 번 클릭에 대화가 새는 길) — 글자 뒤에 ` (호스트)` 를 밝히고, 호스트를 못 읽는 값(상대 경로 · http(s) 아님)은 글자만 ·
   표는 가로 스크롤 상자 안 — 셀 폭 상한 20rem 으로 긴 셀을 줄바꿈하고, 상자는 키보드로 닿는 region(이름 「표」)이며 오른쪽에 가린 열이 남았을 때만 페이드를 그린다(#643). **사용자 메시지와 출처 스니펫은 평문 그대로**다.
-- **`Markdown` 은 `React.lazy` 로 지연 로딩한다(#417).** react-markdown · remark 묶음이 따로 청크로 빠져 로그인 화면의 첫 JS 가 그만큼 줄었다(#417 시점 실측 크기는 [CHANGELOG](../ops/changelog.md) 10-22 #417). 청크가 오기 전 답변 자리는 `<Suspense>` fallback 으로 같은 글을 평문(`whitespace-pre-wrap`)으로 보인다. **청크를 못 받으면(재배포로 옛 청크가 사라짐 · 망 끊김) 평문으로 물러선다** — 그대로 두면 lazy 의 오류가 최상위 ErrorBoundary 까지 가 앱 전체가 오류 화면이 된다. `ChatPage` 가 로그인 뒤 청크를 미리 받아 둔다.
+- **`Markdown` 은 `React.lazy` 로 지연 로딩한다(#417).** react-markdown · remark 묶음이 따로 청크로 빠져 로그인 화면의 첫 JS 가 그만큼 줄었다(#417 시점 실측 크기는 [changelog.md](../ops/changelog.md) 10-22 #417). 청크가 오기 전 답변 자리는 `<Suspense>` fallback 으로 같은 글을 평문(`whitespace-pre-wrap`)으로 보인다. **청크를 못 받으면(재배포로 옛 청크가 사라짐 · 망 끊김) 평문으로 물러선다** — 그대로 두면 lazy 의 오류가 최상위 ErrorBoundary 까지 가 앱 전체가 오류 화면이 된다. `ChatPage` 가 로그인 뒤 청크를 미리 받아 둔다.
 - **한국어 조사 앞의 굵게도 닫는다(#287).** 표준 강조 규칙은 닫는 `**` 앞이 문장부호 · 뒤가 글자면 굵게로 보지 않으므로
   `remark-cjk-friendly` 를 remark-gfm 뒤에 붙여 CJK 글자 옆에서만 이 규칙을 푼다.
 - **그림은 Bearer 로 받아 objectURL 로 그리고, 키별로 한 번만 받는다.** objectURL 과 404(`null`)를 모듈 캐시에 두고 회수하지 않는다 —
@@ -269,7 +269,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
 
 ## 스타일
 
-- 스타일 도구 규칙은 [CONVENTIONS](../guide/conventions.md) 「스타일」. **시각 규칙의 정본은 [design-system.md](./design-system.md) 다** — 라이트 하나(`dark:` · `data-theme` · `prefers-color-scheme` 금지,
+- 스타일 도구 규칙은 [conventions.md](../guide/conventions.md) 「스타일」. **시각 규칙의 정본은 [design-system.md](./design-system.md) 다** — 라이트 하나(`dark:` · `data-theme` · `prefers-color-scheme` 금지,
   `src/theme-tokens.test.ts` 가 막는다) · 색 토큰과 리터럴 허용 자리 · 모션 · 서체 · 답변 배경 · 사이드바 폭 · 로고.
 
 ### 화면 골격
@@ -301,7 +301,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
 
 ## 테스트
 
-도구와 테스트 파일을 두는 자리는 [CONVENTIONS](../guide/conventions.md) 「테스트」가 정본이다.
+도구와 테스트 파일을 두는 자리는 [conventions.md](../guide/conventions.md) 「테스트」가 정본이다.
 케이스 수 하한은 `scripts/case-floors.env` 의 `FRONTEND_MIN` 이 잠근다 - **실측값이 정본이라 여기 숫자를 적지 않는다.**
 
 ## 배포 (Vercel)

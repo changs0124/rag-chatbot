@@ -30,6 +30,14 @@ docs:
   - 스택
   - 배포
   - AI 사용 가이드
+- path: docs/ops/changelog-archive.md
+  title: 변경 이력 아카이브(2026-10 이전)
+  summary: changelog.md 에서 옮긴 2026-10-28 이전 변경 이력 원문 — 배포 구획 · 이슈 매핑 · 결정 경위 · 실측을 날짜 내림차순으로 보존
+  keywords:
+  - 변경 이력
+  - changelog
+  - 아카이브
+  - 결정 경위
 - path: docs/ops/changelog.md
   title: 변경 이력(Changelog)·배포 구획
   summary: 배포 날짜별 구획으로 묶은 Added·Fixed·Docs·Performance 변경과 배포 커밋·롤백 태그·케이스 수 하한 변화를 기록

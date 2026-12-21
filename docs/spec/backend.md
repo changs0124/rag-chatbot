@@ -24,7 +24,7 @@ related_files:
 - backend/src/main/resources/db/migration
 - backend/Dockerfile
 - docker-compose.yml
-last_updated: '2026-11-18'
+last_updated: '2026-12-21'
 ---
 # Backend Architecture
 
@@ -311,7 +311,7 @@ Mock/Real 파리티가 깨지고 이력의 정본이 두 군데로 갈린다.
 
 **전역 상한은 16 이다(#278).** 스트림 하나는 대부분의 시간을 모델 응답을 기다리며 보내 CPU · 메모리를 거의 쓰지 않는다.
 
-운영 실측(2026-10-15, 상한 16 · 측정표는 [CHANGELOG](../ops/changelog.md) 10-15 #278)에서
+운영 실측(2026-10-15, 상한 16 · 측정표는 [changelog.md](../ops/changelog.md) 10-15 #278)에서
 섞임 · 저장 불일치 · 스트림 오류 · OpenAI 쪽 거절 · 커넥션 대기 모두 0 — Hikari 풀 5(compose)로 충분하다(커넥션은 스트림 앞뒤의
 짧은 저장에만 잡힌다). 측정 중 늘어난 메모리는 50MiB 남짓이었는데 **텍스트만 잰 값이다**. 이미지는 전에 data URL 문자열로
 본문에 실려 스트림 내내 힙에 남았다 — 10MB × 5장이면 요청당 66.7MB 라, 운영과 같은 힙(643MB)에서 8개 동시에 OOM 이 재현됐다(#552,
@@ -339,7 +339,7 @@ SSE 타임아웃까지 기다리게 된다. 그 결합을 지키는 것이 「�
 
 ## DB 스키마
 
-스키마 규칙(소유자 · 변경 방식)은 [CONVENTIONS](../guide/conventions.md) 「스키마」가 정본이다.
+스키마 규칙(소유자 · 변경 방식)은 [conventions.md](../guide/conventions.md) 「스키마」가 정본이다.
 마이그레이션 파일은 `backend/src/main/resources/db/migration/` 에 있다.
 
 마이그레이션 이력 · 테이블별 컬럼 · 인덱스는 [erd.md](erd.md) 가 **정본**이다.
@@ -424,7 +424,7 @@ DB 를 끝낸 뒤 파일을 지운다. 별도 트랜잭션이 없다 — 문장 
 `prod` 프로필 + `mock` 조합도 거부한다. 그 프로필은 `docker-compose.yml` 이 app 에 기본으로 켠다(#305).
 로컬 compose 로 목업을 띄울 때만 `SPRING_PROFILES_ACTIVE=` 로 비운다.
 
-설정값을 두는 형태와 기본값을 일부러 비우는 값은 [CONVENTIONS](../guide/conventions.md) 「설정」이 정본이다
+설정값을 두는 형태와 기본값을 일부러 비우는 값은 [conventions.md](../guide/conventions.md) 「설정」이 정본이다
 (파일은 `backend/src/main/resources/application.yml`).
 
 **외부 호출과 DB 를 함께 건드리는 흐름은 「던질 수 있는 쪽」을 앞에 둔다**(#72 · #98).
@@ -475,7 +475,7 @@ File 을 지운다. 해제가 실패한 채 File 만 지우면 스토어에 이�
 우분투 서버 한 대에 `docker-compose.yml` 로 **앱 · Postgres · cloudflared** 세 컨테이너를 띄운다.
 
 **왜 이 조합인가** — 요구 넷(첨부용 영속 볼륨 · SSE 상시 연결(콜드스타트 불가) · Postgres · 단일 인스턴스)을
-동시에 만족하는 무료 PaaS 가 없어 자체 호스팅 단일 서버로 간다. 대안별 탈락 사유와 호스트 이전 경위는 [CHANGELOG](../ops/changelog.md) #243 에 있다.
+동시에 만족하는 무료 PaaS 가 없어 자체 호스팅 단일 서버로 간다. 대안별 탈락 사유와 호스트 이전 경위는 [changelog.md](../ops/changelog.md) #243 에 있다.
 **다시 볼 조건** : DB · 볼륨 백업을 관리형으로 맡기고 싶어지면 Fly.io 같은 PaaS, 첨부를 S3 호환(R2 등)으로 빼면 무료 PaaS 도
 선택지가 된다. 컨테이너 구성이라 이전 비용은 거의 없다.
 
