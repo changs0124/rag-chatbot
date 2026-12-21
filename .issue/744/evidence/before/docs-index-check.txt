@@ -1,0 +1,2 @@
+FAIL: docs\01_specs\api.md: missing frontmatter
+exit=1
