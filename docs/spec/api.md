@@ -1,3 +1,22 @@
+---
+id: spec-api
+title: API 명세서·엔드포인트·에러 코드
+category: spec
+summary: API- ID 별 엔드포인트 목록과 요청·응답 상세, 래핑 없는 DTO·/api 접두·404 은닉·슬라이딩 재발급 공통 규칙, 응답 헤더
+keywords:
+- API
+- API 명세
+- 엔드포인트
+- endpoint
+- 에러 코드
+- API-
+- SSE
+- 응답 헤더
+- 인증
+related_files:
+- backend/src/main/java/com/ragchatbot/controller
+last_updated: '2026-12-03'
+---
 # API 명세서
 
 > **템플릿과 다른 점** — 템플릿 기본값은 `{success, data, message, timestamp}` 래핑 · `/api/v1` ·
@@ -13,7 +32,7 @@
 | 환경 | URL |
 |------|-----|
 | 개발 | `http://localhost:8080` |
-| 배포 | 단일 서버 자체 호스팅 + Cloudflare Tunnel(운영 중). 절차는 [backend.md](../02_architecture/backend.md) 「배포」 |
+| 배포 | 단일 서버 자체 호스팅 + Cloudflare Tunnel(운영 중). 절차는 [backend.md](backend.md) 「배포」 |
 
 **버전 세그먼트(`/v1`)를 두지 않는다.** 단일 클라이언트가 단일 백엔드를 부르는 사내 도구라
 버전 협상 상대가 없다. 프론트와 백엔드가 같은 저장소에서 함께 배포된다.
@@ -71,7 +90,7 @@
 | `PAYLOAD_TOO_LARGE` | 413 | 멀티파트 하드 한도 초과. **약 32MB 까지만 이 응답이 도달한다** — 그보다 크면 Tomcat 이 연결을 끊어 클라이언트는 상태 코드 없이 I/O 오류를 받는다(근거는 `application.yml` 멀티파트 주석) |
 | `NOT_ACCEPTABLE` | 406 | `Accept` 가 그 라우트가 내는 형식(JSON)을 받지 않음(#519). 415 의 짝 — 둘 다 요청 헤더를 고치면 된다. 본문은 다른 오류처럼 JSON 이다 |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | `Content-Type` 을 그 라우트가 받지 않음. **본문을 읽을 수 없는 것(400)과 다르다** — 이쪽은 본문에 닿기 전 협상 단계에서 거절된다 |
-| `RATE_LIMIT` | 429 | 분당 상한(채팅 · 첨부 업로드 · 비밀번호 변경 · 로그인 실패) · 동시 스트림 상한. 값은 [backend.md](../02_architecture/backend.md) 「유량 제어」 |
+| `RATE_LIMIT` | 429 | 분당 상한(채팅 · 첨부 업로드 · 비밀번호 변경 · 로그인 실패) · 동시 스트림 상한. 값은 [backend.md](backend.md) 「유량 제어」 |
 | `INTERNAL_ERROR` | 500 | **예상하지 못한 예외**. 본문에 상관 ID가 실림(FEAT-OPS-002). 요청이 잘못된 경우는 여기로 오지 않는다 — 그쪽은 400 이다 |
 | `SERVICE_UNAVAILABLE` | 503 | **관리자 문서 업로드 중 OpenAI 일시 장애**(5xx · 429 · 연결 실패, #476 · #479) — 「잠시 뒤 다시 시도」 문구가 실린다. 그 밖에는 비동기 요청 타임아웃이 **응답 커밋 전**에 난 경우인데, 채팅 SSE 는 헤더를 먼저 보내 늘 커밋돼 있어 지금은 도달하는 경로가 없다 — 그때는 본문 없이 끝난다(#326) |
 | `STREAM_ERROR` | — | **SSE 전용, HTTP 상태 없음.** 스트림이 열린 뒤의 오류로 `error` 이벤트에 실린다(API-POST-005) |
@@ -252,7 +271,7 @@
 순서를 정한다 — 준비가 먼저면 그 커밋을 기다렸다가 409, 삭제가 먼저면 준비가 404 로 끝나 아무것도 저장하지 않는다.
 조건 없이 지우면 그사이 커밋된 질문 · 첨부까지 지웠다.
 
-**배포 순서**(#447) : 옛 서버는 `ifEmpty` 를 무시하고 조건 없이 지우므로 백엔드를 먼저 배포한다 — 정본은 [backend.md](../02_architecture/backend.md) 「배포」.
+**배포 순서**(#447) : 옛 서버는 `ifEmpty` 를 무시하고 조건 없이 지우므로 백엔드를 먼저 배포한다 — 정본은 [backend.md](backend.md) 「배포」.
 
 **Error Cases:**
 
@@ -402,7 +421,7 @@
 
 **만료 뒤** : 페이지를 오래 열어둔 뒤 그려지는 이미지는 만료로 깨질 수 있고, 프론트가 이력(`GET /api/conversations/{id}/messages`)을
 다시 받아 새 서명 URL 로 바꾼다(#558 · #587 · #600). 남은 한계 — 첨부마다 TTL 동안 한 번만 다시 받으므로 그 안에 새 URL 마저 깨지면
-깨진 채 남는다. 규칙은 [frontend](../02_architecture/frontend.md) 「채팅 스트림 수신」.
+깨진 채 남는다. 규칙은 [frontend](frontend.md) 「채팅 스트림 수신」.
 
 ### API-GET-009: 문서 그림 서빙
 

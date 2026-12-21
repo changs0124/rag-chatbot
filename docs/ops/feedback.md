@@ -1,3 +1,15 @@
+---
+id: ops-feedback
+title: 피드백 모음·여러 건 수정 요청 전달
+category: ops
+summary: 여러 건의 수정 요청을 한 번에 적어 전달하는 파일의 작성 가이드와 목록
+keywords:
+- 피드백
+- feedback
+- 수정 요청
+related_files: []
+last_updated: '2026-09-02'
+---
 # Feedback
 
 수정 요청이 여러 건일 때 한 번에 모아서 전달하는 파일. 사용자가 피드백을 작성한 뒤 "피드백 처리해줘"라고 요청하면 AI가 확인하고 처리한다.
@@ -17,8 +29,8 @@
 - **상태**: `대기` | `진행중` | `완료`
 
 처리가 끝난 항목은 상태를 `완료`로 바꾸고, 다음 정리 때 지운다.
-남길 가치가 있는 결정은 지우기 전에 해당 문서(`docs/01_specs/` · `docs/02_architecture/`)나
-`docs/06_changelog/CHANGELOG.md`로 옮긴다 — 이 파일은 전달용이지 기록용이 아니다.
+남길 가치가 있는 결정은 지우기 전에 해당 문서(`docs/spec/` · `docs/spec/`)나
+`docs/ops/changelog.md`로 옮긴다 — 이 파일은 전달용이지 기록용이 아니다.
 
 ---
 

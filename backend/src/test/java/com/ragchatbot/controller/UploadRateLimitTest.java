@@ -36,7 +36,7 @@ import com.ragchatbot.support.AbstractPgIntegrationTest;
  * 사라지지 않는다</b> — 2026-09-12 에 상한 2 · 요청 3번 구성이 실제로 이것 때문에 깨졌다.</li>
  * </ul>
  *
- * <p><b>경계 쪽은 「상한의 두 배 넘게 보내기」로 막는다</b>({@code docs/CONVENTIONS.md} 「테스트·CI
+ * <p><b>경계 쪽은 「상한의 두 배 넘게 보내기」로 막는다</b>({@code docs/guide/conventions.md} 「테스트·CI
  * 게이트」). 상한을 <b>1</b> 로 두고 <b>3번</b> 보내면 경계가 어디에 끼어도 거절이 최소 한 건 남는다 —
  * 두 창에 {@code (k, 3-k)} 로 쪼개질 때 거절 수가 {@code max(0,k-1) + max(0,(3-k)-1)} 이고
  * 네 경우 모두 1 이상이다. 상한 2 · 요청 5번도 같은 효과지만, 비밀번호 변경은 호출당 BCrypt 가

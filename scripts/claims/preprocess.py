@@ -12,7 +12,7 @@
 **마스킹 뒤 남은 후보를 다시 훑고, 있으면 exit 1 로 멈춘다.** 목록은 사람이 만든 것이라 새 자료가 들어오면
 빠지는 이름이 생긴다. 조용히 산출물을 쓰면 그대로 스토어에 올라간다.
 
-산출물은 저장소에 커밋하지 않는다. 반영 절차는 docs/01_specs/live-integration.md 5-2.
+산출물은 저장소에 커밋하지 않는다. 반영 절차는 docs/spec/live-integration.md 5-2.
 
 실행 : python scripts/claims/preprocess.py <원본.xlsx> <출력.md> --mask-terms <목록 파일>
 """

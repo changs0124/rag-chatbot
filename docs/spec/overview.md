@@ -1,3 +1,20 @@
+---
+id: spec-overview
+title: 아키텍처 개요·시스템 구조도·알려진 제약
+category: spec
+summary: 프론트·백엔드를 가로지르는 시스템 구조도, 주요 모듈, API 엔드포인트 맵, 채팅 한 턴 데이터 흐름, 외부 연동, 운영 파라미터, 알려진 제약
+keywords:
+- 아키텍처
+- architecture
+- 구조도
+- 데이터 흐름
+- 운영 파라미터
+- 알려진 제약
+- 단일 인스턴스
+- 외부 연동
+related_files: []
+last_updated: '2026-10-28'
+---
 # Architecture Overview
 
 > 구조가 바뀌면 이 문서를 함께 갱신한다.
@@ -40,7 +57,7 @@ flowchart LR
 
 ## API 엔드포인트 맵
 
-엔드포인트 **목록과 계약(요청·응답·에러 코드)은 [api.md](../01_specs/api.md) 가 정본**이다.
+엔드포인트 **목록과 계약(요청·응답·에러 코드)은 [api.md](api.md) 가 정본**이다.
 여기에는 구조를 읽는 데 필요한 묶음과 인증 경계만 둔다 — 엔드포인트가 늘 때마다 두 곳을 고치지 않으려는 것이다.
 
 | 묶음 | 경로 | 인증 |
@@ -86,12 +103,12 @@ sequenceDiagram
   S->>U: event: done
 ```
 
-이벤트 순서 · 종료 경로(타임아웃은 종료 이벤트 없이 끊김) · 중단 · 거절 응답의 계약은 [api.md](../01_specs/api.md) API-POST-005,
+이벤트 순서 · 종료 경로(타임아웃은 종료 이벤트 없이 끊김) · 중단 · 거절 응답의 계약은 [api.md](api.md) API-POST-005,
 구현 쪽 이유(동기 검증 · `prepare` 앞 동시성 획득 · emitter 타임아웃 · 단계 라벨)는 [backend](./backend.md) 「채팅 SSE 계약」에 있다.
 
 ## 데이터 모델
 
-스키마(ER 다이어그램 · 컬럼 · 인덱스 · 마이그레이션 이력)는 [erd.md](../01_specs/erd.md), 규칙은 [CONVENTIONS](../CONVENTIONS.md) 「스키마」,
+스키마(ER 다이어그램 · 컬럼 · 인덱스 · 마이그레이션 이력)는 [erd.md](erd.md), 규칙은 [CONVENTIONS](../guide/conventions.md) 「스키마」,
 그렇게 정한 이유는 [backend](./backend.md) 「DB 스키마」가 정본이다.
 
 ## 외부 연동
@@ -111,17 +128,17 @@ sequenceDiagram
 환경변수 전량의 의미 · 빠뜨렸을 때의 증상은 **`backend/.env.example` 이 정본**이고, 기본값의 정본은
 `backend/src/main/resources/application.yml` 이다. 여기에 표로 옮기면 두 곳이 갈리므로 두지 않는다.
 
-env 로 빠지지 않은 업로드 하드 한도도 yml 고정값이 정본이다. 타입별 상한과 겹치는 순서는 [features](../01_specs/features.md) 「FEAT-ADMIN-002: RAG 문서 업로드 · 목록 · 삭제 · 스토어 동기화」,
-413 이 닿는 한계는 [api](../01_specs/api.md) 「에러 응답 포맷」에 있다.
+env 로 빠지지 않은 업로드 하드 한도도 yml 고정값이 정본이다. 타입별 상한과 겹치는 순서는 [features](features.md) 「FEAT-ADMIN-002: RAG 문서 업로드 · 목록 · 삭제 · 스토어 동기화」,
+413 이 닿는 한계는 [api](api.md) 「에러 응답 포맷」에 있다.
 
 ## 알려진 제약
 
 - **단일 인스턴스 전제** — 레이트리밋·동시 스트림 카운터가 인메모리라 다중 인스턴스에서는 상한이 인스턴스 수만큼 늘어난다. 수평 확장 시 공유 저장소가 필요하다.
 - **레이트리밋 키 축출 = 카운터 리셋** — 키 총량 상한을 넘으면 가장 오래 안 쓴 키부터 버려지므로, 그 사용자의 카운터가 초기화된다.
 - **로그인 실패 상한은 남의 계정을 잠그는 지렛대가 된다.** 키가 정규화된 이메일(IP 아님)이라 알려진 주소로 일부러 틀리면 그 주인이 그 분 동안 429 를 받고, 여러 계정을 훑는 살포형 시도는 걸리지 않는다. 단일 인스턴스 전제에서 감수한 한계다(`RateLimiterService.acquireLoginAttempt`).
-- **Spring Boot 4.1 트랙이다**(#48). OSS 지원 기한과 재판단은 [backlog](../04_tasks/backlog.md).
+- **Spring Boot 4.1 트랙이다**(#48). OSS 지원 기한과 재판단은 [backlog](../ops/tasks/backlog.md).
 - **`V3` 이전에 저장된 중단 답변**은 정상 완료분과 구분할 표시가 없다(소급 보정하지 않음).
-  `V4` 이전 메시지의 토큰 사용량도 마찬가지로 복원할 수 없어 비워 둔다. 근거는 [erd.md](../01_specs/erd.md) 「설계 원칙」.
+  `V4` 이전 메시지의 토큰 사용량도 마찬가지로 복원할 수 없어 비워 둔다. 근거는 [erd.md](erd.md) 「설계 원칙」.
 - **업스트림이 멎으면 그 스트림의 자원은 읽기 타임아웃까지 잡혀 있다.** `app.openai.stream-read-timeout-ms`
   (`OPENAI_STREAM_READ_TIMEOUT_MS`)가 SSE 타임아웃(`SSE_TIMEOUT_MS`)보다 짧도록 기동 시 강제되므로 **워커가 emitter 보다 오래 살지는
   않지만**(#76·#92), 워커의 블로킹 read 는 인터럽트로 깨지지 않아 그 시간만큼은 스레드와 동시 스트림

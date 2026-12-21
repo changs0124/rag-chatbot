@@ -4,7 +4,7 @@
 #
 # 본체에 build 가 없는 이유는 docker-compose.yml 머리 주석(#127).
 #
-# 서버는 이 파일을 쓰지 않는다. 절차는 docs/02_architecture/backend.md 「배포」 참고.
+# 서버는 이 파일을 쓰지 않는다. 절차는 docs/spec/backend.md 「배포」 참고.
 #
 # 태그를 본체와 같은 이름(`rag-chatbot-backend:latest`)으로 둔다 - 로컬 빌드가 그 자리를 그대로
 # 덮으므로 나머지 설정(mem_limit · 환경변수 · 볼륨)이 배포와 동일하게 적용된다.

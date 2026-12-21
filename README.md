@@ -35,10 +35,10 @@
 frontend/   React SPA (Vercel 배포)
 backend/    Spring Boot API · Flyway 마이그레이션 · Dockerfile
 scripts/    품질 게이트 · 배포 스크립트 · 문서 그림 · 클레임 전처리
-docs/       명세 · 아키텍처 · 태스크 · 변경 이력 (진입점 docs/INDEX.md)
+docs/       guide(규칙 · 개요) · spec(명세 · 구조) · ops(작업 형식 · 태스크 · 변경 이력)
 ```
 
-구성도와 단일 인스턴스 전제 같은 제약은 `docs/02_architecture/overview.md` 에 있다.
+구성도와 단일 인스턴스 전제 같은 제약은 `docs/spec/overview.md` 에 있다.
 
 ## 기술 스택
 
@@ -52,7 +52,7 @@ docs/       명세 · 아키텍처 · 태스크 · 변경 이력 (진입점 docs
 | Lint | oxlint 1.75 (프론트) |
 
 툴체인 고정 : Node 는 `.nvmrc`(24) · Maven 은 Wrapper(`backend/mvnw`, 3.9.16)로 로컬과 CI 가 같은 버전을 쓴다
-(도커 이미지 빌드만 예외 — 근거는 `docs/02_architecture/backend.md` 「배포」).
+(도커 이미지 빌드만 예외 — 근거는 `docs/spec/backend.md` 「배포」).
 
 ## 로컬 실행
 
@@ -74,7 +74,7 @@ cd backend && ./mvnw spring-boot:run          # http://localhost:8080
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build db app
 ```
 
-compose 로 목업을 띄우는 법(`prod` 프로필과의 관계)은 `docs/02_architecture/backend.md` 「실행 모드」에 있다.
+compose 로 목업을 띄우는 법(`prod` 프로필과의 관계)은 `docs/spec/backend.md` 「실행 모드」에 있다.
 
 프론트 :
 
@@ -93,15 +93,15 @@ bash scripts/check-all.sh                     # CI 가 돌리는 검사를 푸�
 bash scripts/check-all.sh docs                # 문서 검사만
 ```
 
-CI 잡 · 케이스 수 하한 · 게이트 목록은 [CONVENTIONS](docs/CONVENTIONS.md) 「테스트·CI 게이트」가 정본이다.
+CI 잡 · 케이스 수 하한 · 게이트 목록은 [CONVENTIONS](docs/guide/conventions.md) 「테스트·CI 게이트」가 정본이다.
 
 ## 배포 개요
 
 - **프론트** — Vercel(`main` 푸시 시 자동 배포)
 - **백엔드** — 단일 서버에 `docker-compose.yml`(앱 · PostgreSQL · cloudflared). 이미지는 `bash scripts/deploy.sh` 가 로컬에서 빌드해 옮긴다
 
-절차 · 근거 · 백업은 `docs/02_architecture/backend.md` 「배포」 · `docs/02_architecture/frontend.md` 「배포 (Vercel)」에 있다.
+절차 · 근거 · 백업은 `docs/spec/backend.md` 「배포」 · `docs/spec/frontend.md` 「배포 (Vercel)」에 있다.
 
 ## 문서
 
-진입점은 [docs/INDEX.md](docs/INDEX.md) 다. 같은 사실은 한 곳에만 적는다. 문서 목록과 각 문서가 담는 것도 INDEX 에 있다.
+진입점은 [INDEX.md](INDEX.md)(문서 목록 · 요약 · 검색어, 머리말에서 생성)와 [프로젝트 개요](docs/guide/project-overview.md)다. 같은 사실은 한 곳에만 적는다.

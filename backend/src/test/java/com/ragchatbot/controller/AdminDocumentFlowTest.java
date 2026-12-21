@@ -22,7 +22,7 @@ import com.ragchatbot.support.AbstractPgIntegrationTest;
  * RAG 문서 관리 (FEAT-ADMIN-002 · TC-ADMIN-010~021).
  *
  * <p>`APP_MODE=mock` 이라 OpenAI 호출은 목업이 받는다 - CI 에 키가 없고, 있어도 게이트가
- * 외부 장애에 물리면 안 된다. 실 응답 대조는 `docs/01_specs/live-integration.md` 의 수동 절차다.
+ * 외부 장애에 물리면 안 된다. 실 응답 대조는 `docs/spec/live-integration.md` 의 수동 절차다.
  */
 class AdminDocumentFlowTest extends AbstractPgIntegrationTest {
 

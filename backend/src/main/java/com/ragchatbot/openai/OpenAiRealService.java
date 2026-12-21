@@ -61,7 +61,7 @@ import com.ragchatbot.storage.FileStorage;
  *
  * <p><b>실 응답으로 검증됨(REQ-RAG-005, 2026-09-22)</b> : 실키 · 공용 Vector Store 로 스트리밍 · 검색 단계 이벤트 ·
  * 완료 이벤트 · {@code file_citation} 인용 · 결과 스니펫 · 이미지 입력 · 문서 업로드/삭제를 확인함.
- * 가정별 확인 결과는 {@code docs/01_specs/live-integration.md} 3절, 관측 원본은 {@code .issue/184/evidence/}(#184).
+ * 가정별 확인 결과는 {@code docs/spec/live-integration.md} 3절, 관측 원본은 {@code .issue/184/evidence/}(#184).
  */
 @Service
 // 판정은 AppModeGuard.normalize 하나로(#248) - Mock 쪽 주석 참고
@@ -112,7 +112,7 @@ public class OpenAiRealService implements OpenAiService {
 	/**
 	 * 검색 도구가 붙은 턴에 함께 보내는 고정 지시(#39). 요청마다 끝에 날짜 줄({@link #DATE_LINE}, #533)이 더 붙는다.
 	 * 줄마다 실측한 전후 수치는
-	 * {@code docs/01_specs/live-integration.md} 3-2 「지시문 줄별 실측」 표에 있다. 줄을 바꾸면 그 표의 수치가 무효다.
+	 * {@code docs/spec/live-integration.md} 3-2 「지시문 줄별 실측」 표에 있다. 줄을 바꾸면 그 표의 수치가 무효다.
 	 *
 	 * <p><b>왜 필요한가</b> — {@code tool_choice} 를 주지 않으면 기본값이 {@code auto} 라 file_search 호출
 	 * 여부가 모델 재량이다. 모델이 검색을 건너뛰면 annotation 이 0건이 되고 {@code noSource = citations.isEmpty()} 가

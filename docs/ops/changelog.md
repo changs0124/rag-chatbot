@@ -1,3 +1,20 @@
+---
+id: ops-changelog
+title: 변경 이력(Changelog)·배포 구획
+category: ops
+summary: 배포 날짜별 구획으로 묶은 Added·Fixed·Docs·Performance 변경과 배포 커밋·롤백 태그·케이스 수 하한 변화를 기록
+keywords:
+- 변경 이력
+- changelog
+- CHANGELOG
+- 배포
+- Unreleased
+- 릴리스
+- 롤백
+- 케이스 하한
+related_files: []
+last_updated: '2026-12-21'
+---
 # Changelog
 
 모든 주요 변경사항을 기록한다.
@@ -19,6 +36,7 @@
 - **「2023년 8월 21일에 고장 난 클레임 찾아줘」처럼 날짜로 거꾸로 찾을 때, 그날 클레임이 2건 이상이면 일부만 찾고 건수를 단정하던 것을 고쳤다(#721, 11-23 $100 QA 105/190).** 날짜 쪽 표는 연월 건수뿐이라 그날의 건은 클레임 요약 줄을 검색으로 모아야 했고, 운영 스토어에서 빠뜨린 답 39회 중 38회는 빠진 건이 검색 조각에 아예 없었다(지어낸 · 섞인 건은 0). 전처리가 출하일 · 고장일 날짜마다 그날의 `클레임 N(서비스번호 X)` 전부를 한 줄로 적는 절 둘을 연월 표 아래에 붙인다(#712 품번 목록과 같은 방식, 기존 줄은 바이트 단위로 같음). 운영과 같은 요청 · 지시문으로 운영 스토어 대 임시 스토어 : 2건 이상 날짜 90개 51 → 86/90(남은 4 = 날짜 줄이 조각에 안 들어온 회차, 빠뜨렸다고 밝히지 않고 답함) · 1건 날짜 20/20 그대로 · 매번 못 찾던 출하일 2023-01-12 · 2023-08-10 1 → 6/6(#722) · 섞임 0 · 배터리 31/31 · 근거 문항 인용 0 0 · S/W 20/20 · 24건 품번 2/2 · 일수 질문 20/20 그대로. 운영 클레임 문서 교체(11-23, 행 `35030ff8` → `e08f6aac`, 되돌리기 자료 폴더 `-pre721.md`) · 교체 뒤 운영 앱 QA 에서 매번 일부만 답하던 날짜 6개 × 2 12/12 · 출하일 두 개 × 2 4/4 · 배터리 30/31(F1 매뉴얼 인용 누락 — 바꾸기 전 QA 에서도 20 중 3). 백엔드 · 프론트 코드 · 케이스 하한 변화 없음
 
 ### Docs
+- **docs 를 docs-tidy 구조(`guide/` · `spec/` · `ops/` + 문서마다 7필드 머리말 + 루트 `INDEX.md`)로 옮겼다(#744).** 초기에 쓰던 project-docs 번호 폴더(`01_specs` ~ `99_inbox`)는 더 쓰지 않는다. `01_specs` · `02_architecture` → `spec/`, `CONVENTIONS.md` · 옛 `INDEX.md` → `guide/conventions.md` · `guide/project-overview.md`, `04_tasks` · `06_changelog` · `FEEDBACK.md` → `ops/`, `.gitkeep` 만 있던 빈 폴더 8개 삭제. 본문은 그대로이고 경로 문자열만 바꿨다(문서 안 링크 · README · 검사 스크립트 · CI · Docker · 코드 주석). `check-doc-sections.sh` · `check-doc-versions.sh` 의 이력 제외 대상을 `docs/ops/changelog.md` 로, 작업 형식 문서 `docs/ops/work-format.md` 추가. 동작 코드 변화 없음
 - **첨부 URL 만료 재서명(#558 · #587 · #600)이 들어갔는데 기능 · API 문서와 백로그는 「고치지 않는다 · 알려진 약점 · 미구현」 으로 남아 있던 것을 맞췄다(#738, 12-03 전체 리뷰).** `features.md` 확대 보기 예외 표(만료 → 재서명 · 내려받기 실패 → `role="alert"`) · `api.md` API-GET-006 「만료 뒤」(남은 한계 : 첨부마다 TTL 동안 한 번) · `backlog.md` 「파일 URL 수명」 행 삭제
 - **구조 · 규칙 문서가 지금 코드와 다르게 적힌 곳을 맞췄다(#739, 12-03 전체 리뷰).** `CONVENTIONS.md` 컴포넌트 export 예외 둘(`ErrorBoundary` class · `Sidebar` memo) · Props 는 인라인 시그니처 타입이 기본이고 공통 부품만 `XxxProps` · shellcheck 대상에서 `case-floors.env` 제외 명시, `frontend.md` 폴더 표에 `useModalFocus.ts` 와 `src/` 바로 아래 파일, `current-sprint.md` 첫 토큰 전 후보를 #713 `:keepalive` 와 구분, `INDEX.md` Current Tasks 설명
 - **코드와 어긋난 주석을 바로잡았다 — 동작 변화 없음(#740, 12-03 전체 리뷰).** 백엔드 : SSE 순서에 `error` · `:keepalive` 추가(`ChatController`) · 설정으로 바뀌는 값에 「기본」 표기(동시 스트림 16 · 고아 정리 매시 정각) · `OpenAiService` 실 호출 범위 · 테스트 전용 메서드 5개(`ChatConcurrencyLimiter` · `OpenAiMockService`)에 「테스트용」. 프론트 : `Composer` 주석 10px → 11px · `useChat` 「서랍」 → 「드로어」. diff 22줄 전부 주석 줄
@@ -1054,7 +1072,7 @@
   - **#124 경로는 남겼다** — `deleteResources` 와 `conversations.vector_store_id` · `attachments.openai_file_id` 컬럼은
     그대로(2026-10-12 결정). 같은 경고 주석 3벌은 `OpenAiService#deleteResources` 한 곳에만 두고 나머지는 참조 한 줄로
   - 프론트 : 읽히지 않던 `Message.timedOut` 타입 · `Citations` 의 `!citations` 분기 제거.
-    `favicon-source.png` 를 `frontend/public/` 에서 `docs/02_architecture/assets/` 로 옮겨 빌드 산출물에서 뺐다
+    `favicon-source.png` 를 `frontend/public/` 에서 `docs/spec/assets/` 로 옮겨 빌드 산출물에서 뺐다
   - 배포 : `deploy.sh` 의 옛 `TUNNEL_TOKEN` 경고와 `backend.md` 의 #203 이관 절차 제거(운영 `.env` 에 그 줄이 없음, 2026-10-15 확인)
   - `.gitignore` : 이 저장소 도구가 만들지 않는 `.eslintcache` · `*.war` · `build/` · `.gradle/` · `dist-ssr/` · `!.vscode/extensions.json` 제거
 - **동시 채팅 상한을 8 → 16 으로 올렸다(#278).** 서로 다른 사용자 9명째부터 「동시 요청이 많음」 429 였다. 사용자 결정이다.
@@ -1168,7 +1186,7 @@
   - **런칭에서 한 일** : GCE e2-micro 에 `deploy.sh` 첫 완주 · Cloudflare 터널 4연결 · `APP_MODE=live`(로컬 실연동과 같은 모델 ·
     스토어) · Vercel `VITE_API_BASE_URL` 설정 후 재배포 · CORS 는 Vercel 출처만 허용 · e2e(로그인 → 질문 → 출처 달린 응답) 통과.
     대기하던 #130 · #132 는 이어서 닫혔다(아래 각 항목)
-  - `README.md` · `docs/INDEX.md` 「배포 준비 상태」 · `frontend.md` 「배포 (Vercel)」 : 미연결 서술을 운영 중으로.
+  - `README.md` · `docs/guide/project-overview.md` 「배포 준비 상태」 · `frontend.md` 「배포 (Vercel)」 : 미연결 서술을 운영 중으로.
     가입 화면이 없어 계정 없이는 로그인 화면까지만 보인다는 점을 README 에 적었다
   - `current-sprint.md` 의 런칭 항목과 블로커 서술을 걷어냈다. 이 항목을 가리키던 `backend.md` · `live-integration.md` ·
     `requirements.md`(Phase 9 완료) · `backlog.md`(런칭 · 실연동 · 스토어 3항목 완료) 를 함께 고쳤다
@@ -1926,7 +1944,7 @@
   경고한 "취소되고 재시도가 없다"는 **schedule 레인** 이야기다.
 
   근거가 흩어져 있어 함께 고쳤다 : `ci.yml`(트리거 주석 + 세 잡) · `scripts/check-all.sh`(머리주석 ·
-  구획 제목 2곳) · `docs/CONVENTIONS.md` · `docs/INDEX.md` · `docs/04_tasks/current-sprint.md`.
+  구획 제목 2곳) · `docs/guide/conventions.md` · `docs/guide/project-overview.md` · `docs/ops/tasks/current-sprint.md`.
   조건만 바꾸고 근거를 남기면 다음 사람이 옛 근거를 읽고 되돌린다.
 
 - **GHCR·Vercel 절차의 옛 전제를 걷어냈다(#137).** 2026-09-11 공개 전환으로
@@ -2027,7 +2045,7 @@
   2. **`.issue/**` 만 바뀐 푸시를 건너뛴다**(`paths-ignore`). 증거 미러 커밋은 코드가 한 줄도
      바뀌지 않는데 잡을 다 돌리고 있었다. main 에 이미 88개가 쌓여 있어 일회성이 아니었다.
      `pull_request` 에는 넣지 않았다 — 건너뛴 워크플로는 required checks 에서 pending 으로 남아
-     merge 를 막는다. `docs/06_changelog/**` 도 빼지 않았다 — `check-doc-refs.sh` 가 그 경로도
+     merge 를 막는다. `docs/ops/changelog.md` 도 빼지 않았다 — `check-doc-refs.sh` 가 그 경로도
      스캔해서, 건너뛰면 CHANGELOG 만 고친 커밋의 깨진 참조가 통과한다.
   3. **`scripts/check-all.sh` 를 넣었다.** CI 와 같은 스크립트를 푸시 전에 로컬에서 돌린다.
      `docs` · `quick` · 전체 세 모드, 종료 코드는 실패한 검사 수다. **CI 를 대체하지 않는다** —
@@ -3022,7 +3040,7 @@
   커밋을 들이는 것은 비용이 맞지 않는다. (2) 백엔드 테스트가 실제 응답을 픽스처로 내보내고 프론트가 읽기 —
   백엔드 테스트를 돌리지 않으면 픽스처가 낡고, **낡은 픽스처는 지금보다 나쁘다.** (3) tsconfig 의 exclude 를
   걷어 테스트까지 타입 검사 — 기존 오류 3건을 먼저 고쳐야 해서 원인이 다른 변경이 섞인다.
-  `docs/04_tasks/backlog.md` 에 남겼다.
+  `docs/ops/tasks/backlog.md` 에 남겼다.
 
 ### Changed
 - **`RagDocumentSummary` 를 없애고 문서 목록 조회를 Response DTO 로 직접 매핑(#21).** 이 타입은 자기
@@ -3122,18 +3140,18 @@
   `X-Refresh-Token` 6벌 같은 **구조적 중복은 그대로 뒀다.** 양이 크고 문서 여러 개를 동시에 재배치해야 해서
   문서 손질과 섞으면 무엇이 사실 교정이고 무엇이 재배치인지 리뷰에서 갈리지 않는다. 별건으로 다룬다 —
   뿌리였던 잘못된 정본 포인터는 위에서 고쳐 뒀다.
-- **개발 문서 10종을 핵심 4종으로 줄이고 `docs/01_specs/` 로 옮김** — 1인 개발 + AI 협업에서는
+- **개발 문서 10종을 핵심 4종으로 줄이고 `docs/spec/` 로 옮김** — 1인 개발 + AI 협업에서는
   문서가 늘수록 정본이 흩어지고, 구현이 앞서가면 나머지는 **낡은 사본**이 된다. 원래 분류 전
   임시 보관함이던 inbox 에 12종이 그대로 눌러앉아 있었음
   - 남긴 것 : `requirements.md` · `features.md` · `erd.md` · `api.md`. `REQ-` · `FEAT-` · `API-` ·
     테이블 정의의 **ID 정본이 여기 하나씩만 있게 됨**
   - 지운 것 : 정보구조도 · 플로우차트 · 와이어프레임 2종 · 시나리오 케이스 · 역할 매트릭스 ·
-    기술 스택 결정서. 화면 배치와 라우팅은 `docs/02_architecture/frontend.md` 와 구현이, 테스트
+    기술 스택 결정서. 화면 배치와 라우팅은 `docs/spec/frontend.md` 와 구현이, 테스트
     케이스는 실제 테스트 코드가 이미 정본이라 **같은 사실의 두 번째 사본**이었음
   - **버리지 않고 옮긴 판단 근거** : 호스트 선정 경위(Oracle A1 좌초 · 대안별 탈락 사유 · 전환
-    조건)와 관리자 부여 방식 대안 비교는 `docs/02_architecture/backend.md` 로, 리스크 표는
-    `docs/02_architecture/overview.md` 「알려진 제약」으로 흡수함
-  - 디자인 시스템은 색 토큰·모션 규칙이 코드에서 역산되지 않아 `docs/02_architecture/design-system.md`
+    조건)와 관리자 부여 방식 대안 비교는 `docs/spec/backend.md` 로, 리스크 표는
+    `docs/spec/overview.md` 「알려진 제약」으로 흡수함
+  - 디자인 시스템은 색 토큰·모션 규칙이 코드에서 역산되지 않아 `docs/spec/design-system.md`
     로 살림
   - `FEEDBACK.md` 와 빈 스캐폴딩 폴더(`03_references/` · `05_issues/` · `diagrams/` · `completed/` ·
     `99_inbox/`)를 제거함 — 만든 이래 한 번도 쓰지 않았고, 비어 있는 폴더가 INDEX 에서 링크로
@@ -3141,10 +3159,10 @@
   - 삭제된 문서를 가리키던 상호 참조 13곳을 새 위치로 고쳤음(`scripts/check-doc-refs.sh` 통과)
 
 ### Fixed
-- **실 연동 절차의 준비물 표가 낡아 있던 것** — `ALLOWED_EMAIL_DOMAINS` 가 `live` 기동 필수가 됐는데 `docs/01_specs/live-integration.md` 1절에 없어, 그대로 따라가면 기동에서 막혔음. `ADMIN_EMAILS` 도 빠져 있어 문서를 올릴 사람이 없는 상태로 5절까지 가게 됐음
+- **실 연동 절차의 준비물 표가 낡아 있던 것** — `ALLOWED_EMAIL_DOMAINS` 가 `live` 기동 필수가 됐는데 `docs/spec/live-integration.md` 1절에 없어, 그대로 따라가면 기동에서 막혔음. `ADMIN_EMAILS` 도 빠져 있어 문서를 올릴 사람이 없는 상태로 5절까지 가게 됐음
   - **기동을 막는 것과 나중에 증상으로 드러나는 것**을 표로 갈랐음 — 뒤쪽이 더 찾기 어렵다
 - **`backend/.env.example` 이 "전량"을 주장하면서 2개가 빠져 있던 것** — `RATELIMIT_MAX_KEYS` · `SERVER_PORT`. `application.yml` 의 env 25개와 대조해 채웠음
-- `docs/02_architecture/` 에 가입 도메인 제한이 반영되지 않았던 것 — overview 운영 파라미터 · backend 인증 절
+- `docs/spec/` 에 가입 도메인 제한이 반영되지 않았던 것 — overview 운영 파라미터 · backend 인증 절
 
 ### Added
 - **백엔드 호스트 확정 - 자체 호스팅(우분투 서버) + Cloudflare Tunnel (`docker-compose.yml` · `.env.example`)**
@@ -3156,7 +3174,7 @@
     문제라 일정에 넣을 수 없다**는 것이 결론
   - 무료 PaaS 는 넷을 동시에 만족하는 곳이 없어 전부 탈락(영속 볼륨 · 콜드스타트 없음 · Postgres ·
     단일 인스턴스). Render 는 무료에서 디스크 불가라 **첨부가 재시작마다 소실**되고, Fly · Koyeb 은
-    무료 티어가 사라졌음. 대안별 탈락 사유는 `docs/02_architecture/backend.md` 「배포」
+    무료 티어가 사라졌음. 대안별 탈락 사유는 `docs/spec/backend.md` 「배포」
   - **터널을 쓰는 이유는 우회가 아니라 권한임** — 서버가 사무실·캠퍼스 망에 놓여 라우터를 만질 수
     없고 공인 IP 도 없음. cloudflared 가 바깥으로 연결을 걸므로 인바운드 포트·포트포워딩·인그레스
     규칙이 전부 불필요해지고, TLS 종단을 Cloudflare 가 맡아 **Caddy 같은 리버스 프록시도 빠짐**
@@ -3179,14 +3197,14 @@
 ## [2026-08-19]
 
 ### Added
-- **개발 문서 10종 정비 (`/project-docs-gen` 체계)** — 코드가 먼저 있고 문서가 없던 상태를 뒤집음. 개발 문서 10종을 두고 `REQ-` · `FEAT-` · `SCR-` · `API-` · `FLOW-` · `TC-` ID 체계를 세움(이후 핵심 4종만 `docs/01_specs/` 에 남김)
+- **개발 문서 10종 정비 (`/project-docs-gen` 체계)** — 코드가 먼저 있고 문서가 없던 상태를 뒤집음. 개발 문서 10종을 두고 `REQ-` · `FEAT-` · `SCR-` · `API-` · `FLOW-` · `TC-` ID 체계를 세움(이후 핵심 4종만 `docs/spec/` 에 남김)
   - 기존 첨부 미리보기 3종은 **정본 파일명으로 옮겨 누적 병합**(`features.md` → `05-features.md` 등). 새 기능마다 파일을 늘리지 않고 한 문서에 쌓음
   - 템플릿 기본값이 이 저장소와 어긋나는 부분은 **골격만 따르고 값은 실제로 바꿈** — MySQL(`BIGINT AUTO_INCREMENT` · `DATETIME`) → PostgreSQL uuid · `timestamptz`, 응답 `{success,data}` → `{code,message}`, `/api/v1` → `/api`, 권한 없음 403 → 404 은닉. 그대로 옮기면 문서가 코드와 어긋남
   - 실제 스키마와 대조해 `06-erd.md` 2건을 고침 — 인덱스명을 비워뒀던 것(`idx_citations_message` 는 `(message_id, seq)` 복합)과 V1 의 `set_updated_at()` 트리거 누락
-  - `docs/01_specs/live-integration.md` 신설 — 키·Vector Store 확보 후 투입 절차와 **실물로 확인된 적 없는 가정 5건**(이벤트명 · annotation 스키마)을 증상과 함께 나열함
+  - `docs/spec/live-integration.md` 신설 — 키·Vector Store 확보 후 투입 절차와 **실물로 확인된 적 없는 가정 5건**(이벤트명 · annotation 스키마)을 증상과 함께 나열함
 - **턴별 토큰 사용량 기록 (FEAT-OPS-001)** — 앱 안에서 비용을 볼 수단이 전혀 없었음. 완료 이벤트의 `usage` 를 이미 받고 있으면서 인용만 뽑고 버리던 것을 주움(추가 API 비용 0)
   - `messages.input_tokens` · `output_tokens` 신설(V4). **nullable** — `0` 을 기본값으로 두면 "모르는 것"과 "정말 0"이 합계에서 섞임. 사용자 메시지 · 목업 · 중단된 턴 · V4 이전 행이 모두 "모르는 것"임
-  - 조회는 `where input_tokens is not null` 로 거름. 빼면 턴당 평균이 실제보다 낮게 나옴(SQL 예시는 `docs/01_specs/erd.md` 6절)
+  - 조회는 `where input_tokens is not null` 로 거름. 빼면 턴당 평균이 실제보다 낮게 나옴(SQL 예시는 `docs/spec/erd.md` 6절)
   - Jackson 의 `asInt()` 는 없는 노드에 0 을 주므로 쓰지 않음 — 그대로 쓰면 "usage 가 안 왔다"와 "정말 0 토큰"이 저장에서 구분되지 않음
   - 화면은 만들지 않음. 무엇을 볼지는 데이터가 쌓인 뒤에 정함
 - **예외 최종 폴백 + 요청 상관 ID (FEAT-OPS-002)** — `GlobalExceptionHandler` 에 `Exception` 핸들러가 없어, 예상 못 한 예외만 Spring 기본 형태(`timestamp`·`status`·`error`·`path`)로 나가 **이 경로에서만 응답 계약이 깨졌음**. 프론트는 `message` 를 못 찾아 "요청 실패 (500)" 만 띄웠고 서버 로그에도 어느 요청이었는지 상관 지을 기록이 없었음
@@ -3230,7 +3248,7 @@
   - 임시 비밀번호 안내가 **두 사실을 함께** 알림 : 다시 볼 수 없다는 것과 대상자가 즉시 로그아웃된다는 것
 
 ### Changed
-- **아키텍처 문서 3종 + 실 연동 절차 동기화** — 이번 변경(토큰 컬럼 · 예외 폴백 · 재발급 헤더 · 관리자 경로 · `rag_documents`)을 `docs/02_architecture/` 에 반영함. `docs/01_specs/live-integration.md` 5절은 "대시보드에서 수동" → "제품 안 API" 로 뒤집힘 — **두 경로를 섞으면** 대시보드로 올린 문서가 검색에는 잡히는데 `rag_documents` 에 행이 없어 관리 화면에서 보이지도 지워지지도 않음
+- **아키텍처 문서 3종 + 실 연동 절차 동기화** — 이번 변경(토큰 컬럼 · 예외 폴백 · 재발급 헤더 · 관리자 경로 · `rag_documents`)을 `docs/spec/` 에 반영함. `docs/spec/live-integration.md` 5절은 "대시보드에서 수동" → "제품 안 API" 로 뒤집힘 — **두 경로를 섞으면** 대시보드로 올린 문서가 검색에는 잡히는데 `rag_documents` 에 행이 없어 관리 화면에서 보이지도 지워지지도 않음
 - 케이스 하한 상향(실측값) — `BACKEND_MIN` 104 → **147**, `FRONTEND_MIN` 59 → **74**
 
 ## [2026-08-18]
@@ -3248,7 +3266,7 @@
   - **지운 카드의 업로드가 뒤늦게 성공하면 그 파일을 서버에서 지움** — 중단은 요청을 끊을 뿐 서버가 이미 받은 것을 되돌리지 않아, 지우지 않으면 회수 크론(기본 60분)을 기다리는 고아가 됨. 눈에 보이지 않는 경합이라 테스트로 잠금
   - 확대 화면에서 포인터 캡처를 잡음 — 확대 상태로 끌 때 손가락이 이미지 밖으로 나가면 이동이 멈추던 것
   - `frontend/src/test/setup.ts` 에 `PointerEvent` 폴리필 추가 — jsdom 에 없어서 핀치 검사가 밋밋한 `Event` 를 받고 "아무 일도 안 일어남"을 통과로 읽었음(실제로 그렇게 한 번 초록불이 났음)
-  - 프론트 테스트 32 → 52 케이스(`FRONTEND_MIN` 동반 상향). 설계 문서는 `docs/01_specs/features.md`
+  - 프론트 테스트 32 → 52 케이스(`FRONTEND_MIN` 동반 상향). 설계 문서는 `docs/spec/features.md`
 
 ### Changed
 - **전 화면 재디자인 — Claude 계열 웜 톤 + 채팅 앱 구조** — 채팅 · 로그인 · 마이페이지를 한 번에 다시 칠함. 배치는 ChatGPT · Claude 를 따랐고, 색은 웜 크림 계열로 바꿈(회색 계열은 대화가 길어지는 화면에서 눈이 빨리 지침)
@@ -3263,7 +3281,7 @@
   - 카메라 모달 · 오류 경계 화면도 토큰으로 옮김 — 이 둘이 남아 있으면 테마를 바꿔도 두 화면만 예전 회색으로 튀어 보임
   - 파비콘 교체 — 말풍선 + 문서 + 출처 링크 모티프(생성 원본 `frontend/public/favicon-source.png`), `favicon.ico`(16·32·48) · `favicon-32.png` · `apple-touch-icon.png` 로 파생. 종전 Vite 기본 아이콘(`favicon.svg`) 제거
   - `frontend/index.html` 의 `lang` 을 `en` → `ko` 로 고침(문서는 한국어인데 영어로 선언돼 있어 스크린 리더가 잘못 읽음) + `theme-color` 를 테마별 `canvas` 값으로 지정
-  - 설계 문서 : `docs/02_architecture/design-system.md`
+  - 설계 문서 : `docs/spec/design-system.md`
 - **사이드바 폭 조절(FEAT-UI-001)** — 데스크톱에서 경계를 끌어 200~420px 사이로 조절하고 `localStorage` 에 기억함. 끄는 동안에는 트랜지션을 걸지 않음(매 프레임 값이 바뀌는데 트랜지션이 있으면 손보다 늦게 따라와 고무줄처럼 보임)과 `user-select: none`(안 걸면 화면 글자가 선택돼 파랗게 반전됨)이 요점. 범위 밖 저장값은 무시하고 기본값으로 엶. 손잡이는 `role="separator"` 로 화살표 키에서도 동작함 — 마우스가 없으면 못 쓰는 기능을 만들지 않기 위함. 모바일 드로어에는 손잡이가 없음. 프론트 테스트 52 → 58
 - **진행 단계 문구가 참조한 자료명을 밝힘(R-11)** — 목업의 조회 단계 라벨이 `목업 코퍼스 조회 중` 에서 `목업 코퍼스 조회 중 - 이용 정책 문서 · FAQ 문서` 로 바뀜. 자료명은 화면 하단 출처 목록과 **같은 값**(`CitationData.sourceName`)에서 파생시켜, 진행 문구가 말한 자료와 실제로 붙는 출처가 어긋날 수 없게 함. 무자료 분기는 붙일 자료명이 없으므로 종전 문구 그대로임(P-10)
   - `stageLabel(Stage)` → `stageLabel(Stage, List<String> sources)`, `Consumer<Stage>` → `BiConsumer<Stage, List<String>>`. 라벨 소유권은 그대로 구현에 있음(P-2) - `ChatService` 는 구현이 준 자료명을 넘기기만 함

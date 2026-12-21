@@ -1,3 +1,24 @@
+---
+id: spec-design-system
+title: 디자인 시스템·색 토큰·타이포·모션
+category: spec
+summary: 회사 CI 로고에서 파생한 색 토큰, 타이포, 형태·그림자, 모션, 컴포넌트·모바일 규칙과 파비콘·로고 자산 제작법
+keywords:
+- 디자인 시스템
+- design system
+- 색 토큰
+- 다크모드
+- 타이포
+- 모션
+- 애니메이션
+- 파비콘
+- 로고
+- 모바일
+related_files:
+- frontend/src/index.css
+- frontend/public
+last_updated: '2026-11-25'
+---
 # 디자인 시스템
 
 > **목표** — 색은 **회사 CI(디인사이트)에서 파생**시키고, 레이아웃 구조는 ChatGPT · Claude 채팅 앱을
@@ -322,7 +343,7 @@ bg-danger · text-danger · text-danger-ink · bg-danger-soft · border-danger
 
 | 파일 | 쓰임 | 배경 |
 |------|------|------|
-| `docs/02_architecture/assets/favicon-source.png` | 512px 래스터. `Logo.tsx` 의 마크를 렌더한 산출물이고 작은 크기는 여기서 뽑는다 | 투명 |
+| `docs/spec/assets/favicon-source.png` | 512px 래스터. `Logo.tsx` 의 마크를 렌더한 산출물이고 작은 크기는 여기서 뽑는다 | 투명 |
 | `frontend/public/favicon.ico` | 16 · 32 · 48px 묶음 (탭) | 투명 |
 | `frontend/public/favicon-32.png` | 32px PNG | 투명 |
 | `frontend/public/apple-touch-icon.png` | 180px (iOS 홈 화면) | **흰 타일** |
@@ -346,12 +367,12 @@ node -e "
 const {chromium}=require('playwright'),{readFileSync}=require('fs');
 (async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:512,height:512}})).newPage();
 await p.setContent('<body style=\"margin:0\">'+readFileSync(process.argv[1],'utf8')+'</body>');
-await p.screenshot({path:'docs/02_architecture/assets/favicon-source.png',omitBackground:true});await b.close()})()" <svg파일>
+await p.screenshot({path:'docs/spec/assets/favicon-source.png',omitBackground:true});await b.close()})()" <svg파일>
 
 # 3) 512px -> 나머지 3종
 python -c "
 from PIL import Image
-s=Image.open('docs/02_architecture/assets/favicon-source.png').convert('RGBA')
+s=Image.open('docs/spec/assets/favicon-source.png').convert('RGBA')
 s.resize((32,32),Image.LANCZOS).save('frontend/public/favicon-32.png')
 t=Image.new('RGBA',(180,180),(255,255,255,255)); t.alpha_composite(s.resize((180,180),Image.LANCZOS))
 t.convert('RGB').save('frontend/public/apple-touch-icon.png')
@@ -444,11 +465,11 @@ s.save('frontend/public/favicon.ico',sizes=[(16,16),(32,32),(48,48)])"
 | 모달·드로어 뒤 스크림 — `ConfirmModal.tsx` · `pages/AdminUsersPage.tsx`(발급 모달). 모바일 드로어는 전체 화면이라 스크림이 없다(#669) | `bg-black/40`(확대 보기는 위 사진 오버레이 줄 — `bg-black/90`) | 화면 전체를 가리는 반투명 막이라 바탕 토큰과 짝지을 대상이 없다 |
 | 문서 그림 바탕 — `chat/DocFigure.tsx` | `bg-white` | 그림 자체가 화면 토큰과 무관한 이미지다 |
 
-**[CONVENTIONS.md](../CONVENTIONS.md) 「스타일」은 이 표를 가리킨다.** 자리를 늘리면 이 표를 고친다.
+**[conventions.md](../guide/conventions.md) 「스타일」은 이 표를 가리킨다.** 자리를 늘리면 이 표를 고친다.
 
 **`index.css` 와 `Logo.tsx` 는 같은 값을 공유하지 않는다.** `accent`(`#08719B`)의 출처는 **홈페이지 `index.css` 의
 `--brand-deep`** 이다 — 저장소 밖의 값과 짝이다. 홈페이지가 그 값을 바꾸면 이 앱은 따라가지 않으므로,
 **색을 다시 맞출 때는 `dinsight-renew/src/index.css` 의 `--brand*` 와 `tailwind.config.js` 의 `dark` · `dark-light` · `surface` 를 함께 본다.**
 게이트 셋(`check-doc-refs` · `check-doc-sections` · `check-doc-versions`)은 이 대응을 보지 않는다.
 
-화면별 배치는 구현이 정본이며, 기능 단위 명세는 `docs/01_specs/features.md` 에 있다.
+화면별 배치는 구현이 정본이며, 기능 단위 명세는 `docs/spec/features.md` 에 있다.

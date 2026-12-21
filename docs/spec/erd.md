@@ -1,3 +1,22 @@
+---
+id: spec-erd
+title: ERD 설계서·테이블·인덱스
+category: spec
+summary: PostgreSQL uuid PK·timestamptz 기반 테이블 정의, 인덱스, 관계, 설계 원칙(선택적 소프트 삭제)과 사용량 조회 SQL
+keywords:
+- ERD
+- DB
+- 데이터베이스
+- 테이블
+- 스키마
+- PostgreSQL
+- 인덱스
+- 소프트 삭제
+- 사용량 SQL
+related_files:
+- backend/src/main/resources/db/migration
+last_updated: '2026-10-28'
+---
 # ERD 설계서
 
 > **템플릿과 다른 점** — 템플릿 기본값은 MySQL 관행(`BIGINT AUTO_INCREMENT` · `DATETIME` · utf8mb4 ·
@@ -270,7 +289,7 @@ cascade 로 함께 지운다. `rag_documents` 가 가리키면 restrict 로 문�
 | V9 | `rag_documents` 살아 있는 행의 `openai_file_id` 부분 유니크 — 스토어 동기화(#193) |
 | V10 | `conversations.vector_store_id` · `attachments.openai_file_id` · `citations.uri` 삭제, `attachments.file_type` check 를 `image` 하나로 — 한 번도 값이 들어간 적 없는 대화별 OpenAI 정리 잔재(#391, #124) |
 
-마이그레이션을 고치지 않고 새 파일로 더하는 규칙은 [CONVENTIONS](../CONVENTIONS.md) 「스키마」가 정본이다.
+마이그레이션을 고치지 않고 새 파일로 더하는 규칙은 [CONVENTIONS](../guide/conventions.md) 「스키마」가 정본이다.
 
 **소급 보정(backfill)을 하지 않는 것도 결정이다.** V3 이전의 중단 답변, V4 이전의 토큰 값, V7 이전의 타임아웃 여부는
 식별할 방법이 없어 비운 채 둔다. 개발 단계 데이터라 감수한다.

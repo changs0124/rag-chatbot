@@ -1,7 +1,35 @@
+---
+id: spec-backend
+title: 백엔드 아키텍처·인증·SSE·배포
+category: spec
+summary: Spring Boot·MyBatis·PostgreSQL 단일 인스턴스 백엔드의 레이어, 인증, 채팅 SSE 계약, 유량 제어, DB 스키마, 파일, 실행 모드, 배포, 테스트
+keywords:
+- 백엔드
+- backend
+- Spring Boot
+- MyBatis
+- Flyway
+- 인증
+- JWT
+- SSE
+- 유량 제어
+- rate limit
+- 실행 모드
+- APP_MODE
+- 배포
+- Docker
+related_files:
+- backend/src/main/java/com/ragchatbot
+- backend/src/main/resources/application.yml
+- backend/src/main/resources/db/migration
+- backend/Dockerfile
+- docker-compose.yml
+last_updated: '2026-11-18'
+---
 # Backend Architecture
 
 Java 17 + Spring Boot 4.1.1 + MyBatis 4.1.0 + PostgreSQL(Flyway). 단일 인스턴스 전제.
-전체 시스템 그림과 운영 파라미터는 [overview](./overview.md), 엔드포인트 계약은 [api.md](../01_specs/api.md) 에 있다.
+전체 시스템 그림과 운영 파라미터는 [overview](./overview.md), 엔드포인트 계약은 [api.md](api.md) 에 있다.
 여기서는 레이어 · API 설계 원칙 · 인증 · 채팅 SSE · 유량 제어 · DB 스키마 · 파일 · 실행 모드 · 배포 · 테스트를 다룬다.
 
 ## 레이어
@@ -165,7 +193,7 @@ exception/    ApiExceptions + GlobalExceptionHandler
 ## 채팅 SSE 계약
 
 이벤트 순서(`meta → stage* → token* → citations → done`/`error`) · 종료 경로 · 중단 · 타임아웃 저장의 계약은
-[api.md](../01_specs/api.md) API-POST-005 가 정본이다. 여기에는 `ChatController` → `ChatService` 쪽 구현 이유를 적는다.
+[api.md](api.md) API-POST-005 가 정본이다. 여기에는 `ChatController` → `ChatService` 쪽 구현 이유를 적는다.
 
 - **검증은 동기, 스트리밍은 비동기.** 레이트리밋(429) · 동시성 상한(429) · 검증(400/404)은 SSE 안의 이벤트가 아니라
   **정상 HTTP 응답**으로 나간다. 스트림이 열린 뒤에는 상태 코드를 바꿀 수 없기 때문이다.
@@ -176,7 +204,7 @@ exception/    ApiExceptions + GlobalExceptionHandler
   api.md 의 **세 번째 종료 경로**(종료 이벤트 없이 끊김)가 여기서 생긴다.
 - **중단(사용자 정지 · 연결 끊김)은 실패가 아니다** — 받은 데까지 `status=complete` + `stopped=true`, 서버 타임아웃은 `timed_out` 으로 따로 남긴다(#84). 인용은 스트림 끝에 오므로 중단 시점에는 늘 0건이라
   `stopped` 가 없으면 무자료 배너가 거짓으로 붙고, `timed_out` 이 없으면 타임아웃이 마지막 토큰 타이밍에 따라 중단 · 완료 · 오류를 사칭한다.
-  저장 조합은 `docs/01_specs/erd.md` 「messages」 가 정본이다. 자원 반납은 읽기 타임아웃이 맡는다(아래 「유량 제어」).
+  저장 조합은 `docs/spec/erd.md` 「messages」 가 정본이다. 자원 반납은 읽기 타임아웃이 맡는다(아래 「유량 제어」).
 - **저장 텍스트는 전송에 성공한 토큰까지다.** 토큰을 보낸 **뒤에** 버퍼에 담아, 전송 실패한 토큰은 남기지 않는다.
   끊김은 끊긴 뒤의 전송이 실패할 때 드러나고 생성도 그때 멈춘다 — 화면에 보이는 것과의 관계는 `frontend.md` 「스트리밍 UI 규칙」(#487).
 - **보낸 토큰이 0개인 채 끊기면 질문을 걷는다**(#489, `ChatPersistenceService.retractQuestion`) — 답이 만들어지지 않으므로 두면 답 없는 질문이
@@ -257,7 +285,7 @@ Mock/Real 파리티가 깨지고 이력의 정본이 두 군데로 갈린다.
   **이번 턴에만** 쓴다.
 - `status=error` 는 답변이 아니므로 제외한다. `stopped=true`(사용자가 중단)는 사용자가 실제로 본
   내용이라 포함한다. 단 `timed_out && stopped`(타임아웃이 토큰 도중에 떨어진 것)는 제외한다(#84) —
-  `docs/01_specs/erd.md` 「messages」 조합표의 세 번째 줄이다.
+  `docs/spec/erd.md` 「messages」 조합표의 세 번째 줄이다.
 - 이력은 **새 사용자 메시지를 저장하기 전에** 읽는다. 저장 후 읽으면 방금 보낸 메시지가 이력에 섞여
   같은 말이 두 번 전달된다.
 
@@ -283,7 +311,7 @@ Mock/Real 파리티가 깨지고 이력의 정본이 두 군데로 갈린다.
 
 **전역 상한은 16 이다(#278).** 스트림 하나는 대부분의 시간을 모델 응답을 기다리며 보내 CPU · 메모리를 거의 쓰지 않는다.
 
-운영 실측(2026-10-15, 상한 16 · 측정표는 [CHANGELOG](../06_changelog/CHANGELOG.md) 10-15 #278)에서
+운영 실측(2026-10-15, 상한 16 · 측정표는 [CHANGELOG](../ops/changelog.md) 10-15 #278)에서
 섞임 · 저장 불일치 · 스트림 오류 · OpenAI 쪽 거절 · 커넥션 대기 모두 0 — Hikari 풀 5(compose)로 충분하다(커넥션은 스트림 앞뒤의
 짧은 저장에만 잡힌다). 측정 중 늘어난 메모리는 50MiB 남짓이었는데 **텍스트만 잰 값이다**. 이미지는 전에 data URL 문자열로
 본문에 실려 스트림 내내 힙에 남았다 — 10MB × 5장이면 요청당 66.7MB 라, 운영과 같은 힙(643MB)에서 8개 동시에 OOM 이 재현됐다(#552,
@@ -311,10 +339,10 @@ SSE 타임아웃까지 기다리게 된다. 그 결합을 지키는 것이 「�
 
 ## DB 스키마
 
-스키마 규칙(소유자 · 변경 방식)은 [CONVENTIONS](../CONVENTIONS.md) 「스키마」가 정본이다.
+스키마 규칙(소유자 · 변경 방식)은 [CONVENTIONS](../guide/conventions.md) 「스키마」가 정본이다.
 마이그레이션 파일은 `backend/src/main/resources/db/migration/` 에 있다.
 
-마이그레이션 이력 · 테이블별 컬럼 · 인덱스는 [erd.md](../01_specs/erd.md) 가 **정본**이다.
+마이그레이션 이력 · 테이블별 컬럼 · 인덱스는 [erd.md](erd.md) 가 **정본**이다.
 여기에는 그 스키마를 그렇게 정한 **설계상의 이유**만 적는다.
 
 - 모든 PK 는 `uuid`(`gen_random_uuid()`). MyBatis 는 `UuidTypeHandler` 로 매핑하고,
@@ -329,9 +357,9 @@ SSE 타임아웃까지 기다리게 된다. 그 결합을 지키는 것이 「�
 - 재조회 질의는 **대화 단위로 한 번씩** 읽는다(`findByConversation`). 메시지마다 도는 형태는 메시지 수만큼
   질의가 나가므로 쓰지 않는다. 같은 이유로 문서 목록도 올린 사람 이름을 **조인으로 함께** 가져온다.
 - 토큰 사용량 컬럼이 **nullable 인 이유**(0 을 기본값으로 두면 "모르는 것"과 "정말 0"이 합계에서 섞인다)와
-  집계 질의는 [erd.md](../01_specs/erd.md) 에 있다. 여기서 알아야 할 것은 **조회할 때 반드시 걸러야 한다**는 것뿐이다.
+  집계 질의는 [erd.md](erd.md) 에 있다. 여기서 알아야 할 것은 **조회할 때 반드시 걸러야 한다**는 것뿐이다.
 - `rag_documents` 만 **소프트 삭제 + `on delete restrict`** 이고 나머지는 hard delete + cascade 다.
-  **의도된 차이**이며 판단 근거는 [erd.md](../01_specs/erd.md) 「rag_documents (RAG 문서)」에 있다.
+  **의도된 차이**이며 판단 근거는 [erd.md](erd.md) 「rag_documents (RAG 문서)」에 있다.
 - **대화의 조건부 삭제와 채팅 준비는 대화 행 잠금으로 순서를 정한다**(#447). `deleteIfEmpty` 는 `FOR UPDATE` 로 잠근 뒤 메시지가
   있는지 보고(있으면 409), `ChatService.prepare` 의 소유 확인은 `FOR KEY SHARE` 다. 준비가 먼저면 삭제가 그 커밋을 기다렸다가 새 문장으로
   막 들어간 질문을 보고, 삭제가 먼저면 준비가 기다렸다가 대화가 없어 404 다. `KEY SHARE` 라 이름 변경 · `touch` 와는 막히지 않는다.
@@ -368,7 +396,7 @@ SSE 타임아웃까지 기다리게 된다. 그 결합을 지키는 것이 「�
 여기는 색인용이라 문서만 받아 공용 Vector Store 에 넣는다. **두 허용 목록이 서로 반대**이므로 규칙이
 새면 바로 드러나도록 케이스로 잠가 두었다.
 
-허용 형식·용량·매직바이트 규칙과 **단계별 실패 처리표는 [features.md](../01_specs/features.md)
+허용 형식·용량·매직바이트 규칙과 **단계별 실패 처리표는 [features.md](features.md)
 FEAT-ADMIN-002 가 정본**이다. 계층 쪽에서 짚을 것만 남긴다 :
 
 - 쓰기 순서는 Files → Vector Store 연결 → DB 기록이고, **앞 단계가 실패하면 행을 만들지 않는다.**
@@ -396,7 +424,7 @@ DB 를 끝낸 뒤 파일을 지운다. 별도 트랜잭션이 없다 — 문장 
 `prod` 프로필 + `mock` 조합도 거부한다. 그 프로필은 `docker-compose.yml` 이 app 에 기본으로 켠다(#305).
 로컬 compose 로 목업을 띄울 때만 `SPRING_PROFILES_ACTIVE=` 로 비운다.
 
-설정값을 두는 형태와 기본값을 일부러 비우는 값은 [CONVENTIONS](../CONVENTIONS.md) 「설정」이 정본이다
+설정값을 두는 형태와 기본값을 일부러 비우는 값은 [CONVENTIONS](../guide/conventions.md) 「설정」이 정본이다
 (파일은 `backend/src/main/resources/application.yml`).
 
 **외부 호출과 DB 를 함께 건드리는 흐름은 「던질 수 있는 쪽」을 앞에 둔다**(#72 · #98).
@@ -429,10 +457,10 @@ File 을 지운다. 해제가 실패한 채 File 만 지우면 스토어에 이�
 자체 호스팅 서버 한 대에 컨테이너를 올린다(아래 「상시 공개 - 자체 호스팅 서버」).
 
 **지금 무엇이 남았는지는 이 문서에 적지 않는다(#177).** 여기는 **절차**의 정본이고,
-남은 일은 [current-sprint](../04_tasks/current-sprint.md) 가 정본이다.
+남은 일은 [current-sprint](../ops/tasks/current-sprint.md) 가 정본이다.
 
 필요한 환경변수와 각 값의 의미 · 빠뜨렸을 때의 증상은 `backend/.env.example`(compose 배선은 루트 `.env.example`)이 정본이다.
-기동을 막는 것과 나중에야 드러나는 것의 구분은 [live-integration](../01_specs/live-integration.md) 1절에 있다.
+기동을 막는 것과 나중에야 드러나는 것의 구분은 [live-integration](live-integration.md) 1절에 있다.
 
 스키마는 기동 시 Flyway 가 적용하므로 별도 마이그레이션 단계가 필요 없다.
 
@@ -447,7 +475,7 @@ File 을 지운다. 해제가 실패한 채 File 만 지우면 스토어에 이�
 우분투 서버 한 대에 `docker-compose.yml` 로 **앱 · Postgres · cloudflared** 세 컨테이너를 띄운다.
 
 **왜 이 조합인가** — 요구 넷(첨부용 영속 볼륨 · SSE 상시 연결(콜드스타트 불가) · Postgres · 단일 인스턴스)을
-동시에 만족하는 무료 PaaS 가 없어 자체 호스팅 단일 서버로 간다. 대안별 탈락 사유와 호스트 이전 경위는 [CHANGELOG](../06_changelog/CHANGELOG.md) #243 에 있다.
+동시에 만족하는 무료 PaaS 가 없어 자체 호스팅 단일 서버로 간다. 대안별 탈락 사유와 호스트 이전 경위는 [CHANGELOG](../ops/changelog.md) #243 에 있다.
 **다시 볼 조건** : DB · 볼륨 백업을 관리형으로 맡기고 싶어지면 Fly.io 같은 PaaS, 첨부를 S3 호환(R2 등)으로 빼면 무료 PaaS 도
 선택지가 된다. 컨테이너 구성이라 이전 비용은 거의 없다.
 

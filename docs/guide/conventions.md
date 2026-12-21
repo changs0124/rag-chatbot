@@ -1,3 +1,25 @@
+---
+id: guide-conventions
+title: 코드 컨벤션·테스트·CI 게이트·커밋 규칙
+category: guide
+summary: 실제 코드에서 관찰한 백엔드(Java·Spring Boot)·프론트(React·TypeScript) 스타일 규칙, 테스트·CI 게이트와 장애 대응, 커밋 메시지 규칙
+keywords:
+- 컨벤션
+- conventions
+- 코드 스타일
+- 네이밍
+- 테스트
+- CI 게이트
+- CI 장애
+- 케이스 수 하한
+- 커밋 메시지
+- shellcheck
+related_files:
+- scripts/check-all.sh
+- scripts/case-floors.env
+- .github/workflows/ci.yml
+last_updated: '2026-12-03'
+---
 # Conventions
 
 이 문서는 이 저장소의 **실제 코드에서 관찰된** 스타일·패턴 규칙이다. AI가 코드를 생성할 때 반드시 이 규칙을 따른다.
@@ -17,7 +39,7 @@
 - import는 와일드카드 없이 개별 명시.
 
 ### 패키지 구조
-레이어별 패키지 표는 [backend.md](./02_architecture/backend.md) 「레이어」가 정본이다.
+레이어별 패키지 표는 [backend.md](../spec/backend.md) 「레이어」가 정본이다.
 **새 클래스는 그 표의 자리에 넣고, 표에 없는 레이어를 새로 만들지 않는다.**
 
 ### 네이밍
@@ -29,7 +51,7 @@
 - **생성자 주입만** 쓴다. `@Autowired` 필드 주입 금지. 필드는 `private final`.
 - 컨트롤러는 얇게: 검증 애너테이션(`@Valid`) → 서비스 호출 → DTO 반환이 기본. 사용자 식별은 `CurrentUser.id()`.
 - 성공 상태는 컨트롤러가 정한다 — 어느 핸들러가 어떤 성공 상태를 내는지와 본문 형태의 규칙은
-  [backend.md](./02_architecture/backend.md) 「API 설계 원칙」이 정본이다.
+  [backend.md](../spec/backend.md) 「API 설계 원칙」이 정본이다.
 - 소유권 검증은 **애플리케이션 코드가** 한다(DB RLS 없음). `findByIdAndUser(...)` 형태로 조회 단계에서 막는다.
 
 ### 예외·에러
@@ -54,7 +76,7 @@
 - lint는 `oxlint` (`frontend/.oxlintrc.json`)
 
 ### 폴더 구조
-`frontend/src/` 아래 폴더 표는 [frontend.md](./02_architecture/frontend.md) 「폴더 구조」가 정본이다.
+`frontend/src/` 아래 폴더 표는 [frontend.md](../spec/frontend.md) 「폴더 구조」가 정본이다.
 **새 파일은 그 표의 자리에 넣고, 표에 없는 최상위 폴더를 새로 만들지 않는다.**
 
 ### 컴포넌트 패턴
@@ -66,15 +88,15 @@
 
 ### 상태관리
 - **외부 상태 라이브러리 · 서버 캐시 라이브러리를 쓰지 않는다.** 누가 무엇을 보유하는지와 근거는
-  [frontend.md](./02_architecture/frontend.md) 「상태관리」가 정본이다.
+  [frontend.md](../spec/frontend.md) 「상태관리」가 정본이다.
 
 ### API 통신
 - API 호출은 `lib/api.ts` 의 `api.*` 래퍼를 통하고, 엔드포인트 함수는 `lib/endpoints.ts` 에 둔다. 래퍼 밖 `fetch` 예외 · `ApiError` · 채팅 스트림 규칙은
-  [frontend.md](./02_architecture/frontend.md) 「API 통신」이 정본이다.
+  [frontend.md](../spec/frontend.md) 「API 통신」이 정본이다.
 
 ### 스타일
 - Tailwind CSS 4 유틸리티 클래스. 별도 CSS 모듈·CSS-in-JS 없음. 전역은 `frontend/src/index.css`뿐.
-- **시각 규칙(라이트 하나 · 색 토큰 · 모션)의 정본은 [design-system.md](./02_architecture/design-system.md) 다.** 코드에서 지킬 것 :
+- **시각 규칙(라이트 하나 · 색 토큰 · 모션)의 정본은 [design-system.md](../spec/design-system.md) 다.** 코드에서 지킬 것 :
   `dark:` · `data-theme` · `prefers-color-scheme` 을 쓰지 않는다(`src/theme-tokens.test.ts` 가 막는다).
   색은 토큰 유틸리티(`bg-surface` · `text-ink` …)로만 쓰고, 새 색은 `index.css` 에 토큰을 먼저 추가한다.
   **색 리터럴은 design-system 「색 리터럴이 허용되는 자리」 표의 자리에서만** 쓴다 — 자리를 늘리려면 그 표를 함께 고친다.
@@ -87,7 +109,7 @@
 
 ## 테스트·CI 게이트
 
-- 백엔드 통합 테스트는 Testcontainers로 **실 PostgreSQL**을 띄운다(`AbstractPgIntegrationTest`). H2 대체 금지 — 근거는 [backend.md](./02_architecture/backend.md) 「테스트」.
+- 백엔드 통합 테스트는 Testcontainers로 **실 PostgreSQL**을 띄운다(`AbstractPgIntegrationTest`). H2 대체 금지 — 근거는 [backend.md](../spec/backend.md) 「테스트」.
 - **실행 시각·시계 해상도에 따라 결과가 갈리는 검사를 두지 않는다.** 게이트가 되지 못하고, 어느 날 갑자기
   빨간불이 된다. 실제로 두 건이 이렇게 샜다 :
   - 레이트리밋은 **고정 윈도우**라 분 경계에서 카운터가 리셋된다. 상한 검사는 **상한의 두 배 넘게** 보내
