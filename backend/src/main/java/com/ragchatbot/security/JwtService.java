@@ -60,8 +60,9 @@ public class JwtService {
 			return false;
 		}
 		Instant now = Instant.now();
-		// 절대 수명(#403)이 지났으면 재발급하지 않는다 - 지금 토큰이 만료되면 재로그인이다
-		if (!authTime(jwt).plus(maxSessionHours, ChronoUnit.HOURS).isAfter(now)) {
+		// 절대 수명(#403)이 지났거나 셀 수 없으면(auth_time 없음) 재발급하지 않는다 - 지금 토큰이 만료되면 재로그인이다
+		Instant authTime = authTime(jwt);
+		if (authTime == null || !authTime.plus(maxSessionHours, ChronoUnit.HOURS).isAfter(now)) {
 			return false;
 		}
 		return expiresAt.isBefore(now.plus(refreshThresholdMinutes, ChronoUnit.MINUTES));
@@ -88,13 +89,10 @@ public class JwtService {
 				.sign(algorithm);
 	}
 
-	/**
-	 * auth_time 이 없는 옛 토큰은 iat 를 인증 시각으로 본다 - 배포 순간 나가 있는 토큰이 한꺼번에 재발급을 잃으면
-	 * 활동 중인 사용자 전원이 두 시간 안에 로그아웃된다. 검증을 통과한 토큰이라 iat 는 늘 있다
-	 */
+	/** 인증 시각. sign() 이 늘 넣으므로 없으면 이 서버가 만든 토큰이 아니다 - null 이면 재발급 대상이 아니다 */
 	private static Instant authTime(DecodedJWT jwt) {
 		Long epoch = jwt.getClaim(AUTH_TIME).asLong();
-		return epoch != null ? Instant.ofEpochSecond(epoch) : jwt.getIssuedAtAsInstant();
+		return epoch != null ? Instant.ofEpochSecond(epoch) : null;
 	}
 
 	/** 검증 실패(위조·만료·서명 불일치) 시 JWTVerificationException 발생 */
