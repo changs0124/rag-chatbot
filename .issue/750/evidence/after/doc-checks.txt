@@ -1,0 +1,25 @@
+## check-doc-refs
+참조 수집 309건 · 실재 검사 295건
+문서 참조 검사 통과
+## link check (인라인 코드 예시 오탐 포함)
+md files 18 · links checked 96 · broken 6
+  BROKEN docs/ops/changelog-archive.md:674 -> img
+  BROKEN docs/ops/changelog-archive.md:674 -> url
+  BROKEN docs/ops/changelog-archive.md:700 -> url
+  BROKEN docs/ops/changelog-archive.md:2435 -> …
+  BROKEN docs/spec/frontend.md:223 -> url
+  BROKEN docs/spec/frontend.md:224 -> url
+## docs_index
+OK: check; docs=16; index=16
+## 옛 이름 (changelog · 아카이브 제외)
+(0건)
+## 줄 수
+   204  80074 docs/ops/changelog.md
+  3142 382684 docs/ops/changelog-archive.md
+    57   3076 docs/ops/work-format.md
+    63   4050 docs/guide/project-overview.md
+    46   4064 docs/ops/tasks/backlog.md
+    30   1869 docs/ops/tasks/current-sprint.md
+  3542 475817 total
+## 옮긴 본문
+원본 204행~끝 3126줄 = 아카이브 본문, diff 0
