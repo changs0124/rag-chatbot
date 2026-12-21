@@ -1,0 +1,13 @@
+## before (#752) 98af8115
+이력 표현 출현 수(backend/src + 설정 파일, migration 제외):
+  종전           25
+  없던 동안    3
+  리뷰 지적    6
+  예전 문구    3
+  이전 이름    1
+  옛 형태       1
+  Spring Boot 3.2  1
+  wrapper 가 쓰던 1
+  그 선언은 뺐음 1
+migration 파일 sha256:
+0ef43bbef5fe611e676e4e52bdfe90453705774cb9f09798cc3058e9ce2746af *-
