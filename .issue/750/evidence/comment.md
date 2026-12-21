@@ -18,7 +18,7 @@
 - 옮긴 changelog 본문은 원본 204행 ~ 끝과 **diff 0** 입니다.
 - 상대 링크 검사에서 남는 6건은 인라인 코드 안의 `![img](url)` 예시라 실제 링크가 아닙니다. 변경 전에도 같은 6건이 있었고 위치만 아카이브로 옮겨졌습니다.
 
-원본(기본 브랜치가 보호돼 있으면 `evidence/issue-750` 브랜치에 있음): [before/doc-checks.txt](https://github.com/changs0124/rag-chatbot/blob/evidence/issue-750/.issue/750/evidence/before/doc-checks.txt) · [after/doc-checks.txt](https://github.com/changs0124/rag-chatbot/blob/evidence/issue-750/.issue/750/evidence/after/doc-checks.txt)
+원본: [before/doc-checks.txt](https://github.com/changs0124/rag-chatbot/blob/main/.issue/750/evidence/before/doc-checks.txt) · [after/doc-checks.txt](https://github.com/changs0124/rag-chatbot/blob/main/.issue/750/evidence/after/doc-checks.txt)
 
 ## 변경 파일
 
