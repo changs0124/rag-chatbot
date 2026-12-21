@@ -24,7 +24,7 @@ last_updated: '2026-12-21'
 
 ## 스택 · 실행 · 배포
 
-- **스택 · 버전** : [README](../../README.md) 「기술 스택」. CI 잡과 주 1회 스케줄은 [CONVENTIONS](./conventions.md) 「테스트·CI 게이트」, 체크 장애 대응은 [CONVENTIONS](./conventions.md) 「CI 장애 대응」
+- **스택 · 버전** : [README](../../README.md) 「기술 스택」. CI 잡과 주 1회 스케줄은 [conventions.md](./conventions.md) 「테스트·CI 게이트」, 체크 장애 대응은 [conventions.md](./conventions.md) 「CI 장애 대응」
 - **로컬 실행** : [README](../../README.md) 「로컬 실행」. 환경변수 정본은 `.env.example` 셋, `APP_MODE` 가드는 [backend](../spec/backend.md) 「실행 모드」
 - **배포** : 2026-10-06 운영 시작. 절차는 [backend](../spec/backend.md) 「배포」 · [frontend](../spec/frontend.md) 「배포 (Vercel)」
 
@@ -32,21 +32,7 @@ last_updated: '2026-12-21'
 
 1인 개발 + AI 협업 기준으로 **정본 하나만 남긴다.** 같은 사실을 두 곳에 적지 않는다.
 
-| 문서 | 담는 것 |
-|------|---------|
-| [요구사항정의서](../spec/requirements.md) | `REQ-` ID 정본. AUTH · CHAT · RAG · ADMIN · OPS 다섯 카테고리 |
-| [기능명세서](../spec/features.md) | `FEAT-` ID · 처리 흐름 · 예외 처리 · 범위 밖 |
-| [ERD 설계서](../spec/erd.md) | 테이블 정의 · 인덱스 · 설계 원칙 · 사용량 조회 SQL |
-| [API 명세서](../spec/api.md) | `API-` ID · 공통 규칙 · 에러 코드 |
-| [OpenAI 실 연동 투입 절차](../spec/live-integration.md) | `mock` → `live` 전환 절차와 비용 발생 지점 |
-| [Architecture](../spec/overview.md) | 시스템 전체 구조 · API 맵 · 데이터 흐름 · 알려진 제약 |
-| [Frontend](../spec/frontend.md) | 라우팅 · 상태관리 · 스트리밍 UI · 첨부 UI 계약 |
-| [Backend](../spec/backend.md) | 레이어 · 인증 · SSE 계약 · 유량 제어 · 배포 |
-| [디자인 시스템](../spec/design-system.md) | 색 토큰 · 타이포 · 모션 · 컴포넌트 규칙 |
-| [Conventions](./conventions.md) | 코드 스타일 & 패턴 규칙 |
-| [Current Tasks](../ops/tasks/current-sprint.md) | 지켜보는 것(드문 관측) · 다음 후보 — 진행 중 작업은 GitHub 이슈 |
-| [Backlog](../ops/tasks/backlog.md) | 코드베이스에서 확인된 미결 항목 |
-| [Changelog](../ops/changelog.md) | 변경 이력 |
+문서 목록과 각 문서가 담는 것은 루트 [INDEX.md](../../INDEX.md)(머리말의 title · summary 에서 생성)를 본다. 여기에 다시 적지 않는다.
 
 **정본 위치** — `REQ-` 는 요구사항정의서, `FEAT-` 는 기능명세서, `API-` 는 API 명세서,
 테이블·컬럼은 ERD 가 정본이다. 이슈(`#NNN`)의 정본은 GitHub Issues 다. 피드백·수정 요청도 GitHub 이슈로 등록한다. 기능이 늘면 새 파일을 만들지 않고 해당 문서에 병합한다.
@@ -57,7 +43,7 @@ last_updated: '2026-12-21'
 
 **두지 않는 것** : 정보구조도 · 플로우차트 · 와이어프레임 · 시나리오 케이스 · 역할 매트릭스 ·
 기술 스택 결정서. 1인 개발에서는 구현과 위 문서가 정본이라 별도 문서가 곧 낡은 사본이 된다.
-각 문서의 판단 근거는 남겼다 — 호스트 선정 경위는 [CHANGELOG](../ops/changelog.md) #243, 역할 설계는 `docs/spec/backend.md` 「인증」,
+각 문서의 판단 근거는 남겼다 — 호스트 선정 경위는 [changelog.md](../ops/changelog.md) #243, 역할 설계는 `docs/spec/backend.md` 「인증」,
 리스크는 `docs/spec/overview.md` 「알려진 제약」이다.
 
 ## AI 사용 가이드

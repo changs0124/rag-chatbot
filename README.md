@@ -93,7 +93,7 @@ bash scripts/check-all.sh                     # CI 가 돌리는 검사를 푸�
 bash scripts/check-all.sh docs                # 문서 검사만
 ```
 
-CI 잡 · 케이스 수 하한 · 게이트 목록은 [CONVENTIONS](docs/guide/conventions.md) 「테스트·CI 게이트」가 정본이다.
+CI 잡 · 케이스 수 하한 · 게이트 목록은 [conventions.md](docs/guide/conventions.md) 「테스트·CI 게이트」가 정본이다.
 
 ## 배포 개요
 
