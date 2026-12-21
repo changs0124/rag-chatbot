@@ -1,0 +1,16 @@
+## after (#752)
+이력 표현 출현 수(backend/src + 설정 파일, migration 제외):
+  종전           21
+  없던 동안    1
+  리뷰 지적    0
+  예전 문구    2
+  이전 이름    0
+  옛 형태       0
+  Spring Boot 3.2  0
+  wrapper 가 쓰던 0
+  그 선언은 뺐음 0
+migration 파일 sha256:
+0ef43bbef5fe611e676e4e52bdfe90453705774cb9f09798cc3058e9ce2746af *-
+주석이 아닌 변경 줄: 0 (XML 주석 이어지는 줄 3 제외)
+./mvnw -B verify : Tests run: 450, Failures: 0 · BUILD SUCCESS
+케이스 수(backend) : 실측 450 / 하한 450 OK (변화 없음)
