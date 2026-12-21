@@ -1,0 +1,2 @@
+✗ critical GHSA-p4f5-76q4-ffq7 (vite) Vite: Network-exposed development server permits remote code execution - 허용 목록에 없음
+exit=1
