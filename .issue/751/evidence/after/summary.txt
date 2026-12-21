@@ -1,0 +1,7 @@
+## after (#751)
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.286 s -- in com.ragchatbot.security.JwtAbsoluteLifetimeTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.743 s -- in com.ragchatbot.security.JwtSlidingRefreshTest
+[INFO] Tests run: 449, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+케이스 수(backend) : 실측 449 / 하한 449
+OK
