@@ -123,7 +123,7 @@ class CitationMarkupFilterTest {
 		assertThat(runWithSearch("확인됩니다 " + REF0 + ".")).isEqualTo("확인됩니다 .");
 		assertThat(runWithSearch("| R64 | 설계불량 " + REF0 + " |")).isEqualTo("| R64 | 설계불량  |");
 		assertThat(runWithSearch("가" + REF0 + "나")).isEqualTo("가나");
-		// 명사 끝 · 단어 첫 글자로 흔한 「과 · 도 · 로 · 이」 둘레(리뷰 지적)
+		// 명사 끝 · 단어 첫 글자로 흔한 「과 · 도 · 로 · 이」 둘레
 		assertThat(runWithSearch("점검 결과 " + REF0 + " 이상 없음")).isEqualTo("점검 결과  이상 없음");
 		assertThat(runWithSearch("모터 온도는 80도" + REF0 + ", 전류는")).isEqualTo("모터 온도는 80도, 전류는");
 		assertThat(runWithSearch("축 방향으로" + REF0 + ", 다음")).isEqualTo("축 방향으로, 다음");

@@ -21,8 +21,6 @@
 
 	<properties>
 		<java.version>17</java.version>
-		<!-- postgresql 은 BOM 관리분을 그대로 쓴다(#48). 수동 고정을 남기면 BOM 이 더 올려도 낮은 값에 묶여
-		     보안 때문에 고정한 이유와 반대로 작동함(CVE-2026-54291, SCRAM-SHA-256-PLUS 다운그레이드, 42.7.13 이상). -->
 	</properties>
 
 	<dependencies>
@@ -61,7 +59,7 @@
 		<!-- Boot 4 에서 Flyway 자동설정이 spring-boot-autoconfigure 밖으로 나와 별도 모듈이 됐음(#48).
 		     flyway-core 만 두면 라이브러리는 있는데 마이그레이션을 돌려 줄 자동설정이 없어,
 		     스키마가 비어 있는 채로 뜨고 "relation \"users\" does not exist" 로 전 케이스가 죽음.
-		     starter 가 flyway-core 를 포함하므로 그 선언은 뺐음. -->
+		     starter 가 flyway-core 를 포함함. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>

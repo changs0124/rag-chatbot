@@ -105,8 +105,8 @@ public class GlobalExceptionHandler {
 	/**
 	 * OpenAI 일시 장애(5xx · 429 · 연결 거절 · DNS 실패 · 경로 없음) - 관리자 문서 업로드에서 난다(#476 · #479).
 	 *
-	 * <p><b>우리 코드의 결함이 아니라 WARN 이다.</b> 이 핸들러가 없던 동안에는 {@link #handleUnexpected} 가 받아
-	 * ERROR + 스택 트레이스와 「오류 번호」 500 을 냈다 - 관리자는 다시 시도하면 되는지 알 수 없었다.
+	 * <p><b>우리 코드의 결함이 아니라 WARN 이다.</b> 폴백({@link #handleUnexpected})이 받으면 ERROR + 스택과
+	 * 「오류 번호」 500 이 나가, 관리자는 다시 시도하면 되는지 알 수 없다.
 	 * 메시지는 던지는 쪽이 정한 고정 문구라 그대로 싣고, 업스트림 원문은 로그에만 남긴다.
 	 */
 	@ExceptionHandler(UpstreamUnavailableException.class)
@@ -137,8 +137,7 @@ public class GlobalExceptionHandler {
 	/**
 	 * 업로드 요청의 형식이 틀림 - 멀티파트인데 {@code file} 파트가 없거나, 멀티파트가 아님.
 	 *
-	 * <p>화면은 늘 파일을 실어 보내므로 API 를 직접 칠 때만 밟는다. 핸들러가 없던 동안에는 폴백이
-	 * 받아 500 이었다(#217, TC-OPS-030~031).
+	 * <p>화면은 늘 파일을 실어 보내므로 API 를 직접 칠 때만 밟는다. 폴백이 받으면 500 이다(#217, TC-OPS-030~031).
 	 *
 	 * <p><b>용량 초과(413)는 여기 오지 않는다.</b> {@code MaxUploadSizeExceededException} 도
 	 * {@code MultipartException} 의 하위지만 스프링이 더 구체적인 {@link #handleTooLarge} 를 고른다.
@@ -165,9 +164,8 @@ public class GlobalExceptionHandler {
 	/**
 	 * 없는 URL - 어느 라우트에도 걸리지 않음.
 	 *
-	 * <p>Spring Boot 3.2+ 는 정적 리소스 체인이 {@code NoResourceFoundException} 을 던짐
-	 * ({@code NoHandlerFoundException} 이 아님 - 실측으로 확인함). 폴백에 맡기면 오타 난 URL 이
-	 * 500 이 되어, 보낸 쪽은 자기 잘못이라는 사실조차 알 수 없었음.
+	 * <p>정적 리소스 체인이 {@code NoResourceFoundException} 을 던짐({@code NoHandlerFoundException} 이 아님 -
+	 * 실측으로 확인함). 폴백에 맡기면 오타 난 URL 이 500 이 되어, 보낸 쪽은 자기 잘못인지 알 수 없음.
 	 *
 	 * <p><b>경로를 응답에 싣지 않음.</b> 보낸 쪽이 이미 아는 값이라 실어도 얻는 것이 없고,
 	 * 그대로 되돌려 주면 반사 출력 경로가 하나 생김.
@@ -213,7 +211,7 @@ public class GlobalExceptionHandler {
 	 * Accept 가 이 라우트가 내는 형식(JSON)을 받지 않음(#519).
 	 *
 	 * <p><b>415 의 짝이다.</b> 415 는 보낸 본문의 형식, 이쪽은 받을 응답의 형식이 맞지 않는 것이라 둘 다 요청 헤더를
-	 * 고치면 된다. 이 핸들러가 없으면 {@link #handleUnexpected} 가 받아 500 + ERROR(스택)를 남겼다 - 스캐너나
+	 * 고치면 된다. 폴백({@link #handleUnexpected})이 받으면 500 + ERROR(스택)라, 스캐너나
 	 * 잘못 설정된 클라이언트 하나로 오류 경보가 울린다.
 	 *
 	 * <p>본문은 {@link #json} 이 협상을 건너뛰어 Accept 와 상관없이 JSON 으로 나간다(#279).
@@ -226,8 +224,8 @@ public class GlobalExceptionHandler {
 	/**
 	 * 비동기 요청 타임아웃 - 실제로는 채팅 SSE emitter 의 타임아웃({@code app.chat.sse-timeout-ms})뿐임(#326).
 	 *
-	 * <p><b>오류가 아니라 수명이 다한 것이라 WARN 이다.</b> 이 핸들러가 없으면 {@link #handleUnexpected} 가
-	 * 받아 타임아웃마다 ERROR + 스택 트레이스를 남겼다. 무슨 일이 있었는지는 {@code timed_out}(#84)이 저장에 남긴다.
+	 * <p><b>오류가 아니라 수명이 다한 것이라 WARN 이다.</b> 폴백({@link #handleUnexpected})이 받으면
+	 * 타임아웃마다 ERROR + 스택 트레이스가 남는다. 무슨 일이 있었는지는 {@code timed_out}(#84)이 저장에 남긴다.
 	 *
 	 * <p>SSE 는 헤더를 먼저 내보내 이미 커밋돼 있으므로 아무것도 쓰지 않는다(null = 처리 완료) - 쓰면
 	 * 열린 이벤트 스트림에 JSON 을 섞으려다 변환기가 실패하고 그 실패가 다시 로그를 남긴다.
@@ -248,8 +246,8 @@ public class GlobalExceptionHandler {
 	 * 클라이언트가 연결을 끊음 - 채팅 중단 버튼 · 화면 이동 · 네트워크 단절(#436).
 	 *
 	 * <p><b>오류가 아니다.</b> 중단은 {@code ChatService} 가 받은 데까지 {@code stopped=true} 로 저장하는 정상 경로이고,
-	 * 컨테이너는 끊긴 연결을 알리려고 이 예외를 비동기 디스패치로 넘긴다. 이 핸들러가 없으면 {@link #handleUnexpected} 가
-	 * 받아 끊길 때마다 ERROR + 스택 트레이스를 남겼다(10-23 운영, 끊기 5회 → ERROR 5건 · 스택 330줄) - 진짜 오류를 셀 수 없게 된다.
+	 * 컨테이너는 끊긴 연결을 알리려고 이 예외를 비동기 디스패치로 넘긴다. 폴백({@link #handleUnexpected})이 받으면
+	 * 끊길 때마다 ERROR + 스택 트레이스가 남아(끊기 5회 → 스택 330줄) 진짜 오류를 셀 수 없게 된다.
 	 *
 	 * <p>응답을 쓸 수 없는 상태라 아무것도 쓰지 않는다(null = 처리 완료).
 	 *
