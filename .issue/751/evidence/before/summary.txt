@@ -1,0 +1,4 @@
+## before (#751, main 기준)
+Tests run: 3, Failures: 0 -- JwtAbsoluteLifetimeTest
+Tests run: 6, Failures: 0 -- JwtSlidingRefreshTest
+백엔드 케이스 하한 450 (main 실측 450)
