@@ -11,7 +11,7 @@ Vector Store 는 텍스트만 색인한다. PDF 를 그대로 올리면 그림�
   같은 그림을 가리켜야 하기 때문이다
 - 쪽마다 목차 경로를 머리에 붙인다. 기본 청킹(800토큰)이 쪽을 자르면 청크가 어느 절인지 잃는다
 
-산출물은 저장소에 커밋하지 않는다 - 저장소가 공개다. 반영 절차는 docs/01_specs/live-integration.md 5-1.
+산출물은 저장소에 커밋하지 않는다 - 저장소가 공개다. 반영 절차는 docs/spec/live-integration.md 5-1.
 
 실행 : python scripts/doc-figures/preprocess.py <원본.pdf> <출력 폴더> --prefix tm
 """

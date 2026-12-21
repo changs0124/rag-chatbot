@@ -1,3 +1,25 @@
+---
+id: spec-live-integration
+title: OpenAI 실 연동 투입 절차·진단표
+category: spec
+summary: API 키·공용 Vector Store·모델을 꽂거나 바꿀 때 밟는 mock→live 전환 절차, 실 응답과 대조할 가정, 비용 발생 지점, 문서 투입 경로, 되돌리기
+keywords:
+- OpenAI
+- 실 연동
+- live
+- mock
+- Vector Store
+- API 키
+- 비용
+- 문서 투입
+- 클레임
+- 되돌리기
+related_files:
+- backend/src/main/java/com/ragchatbot/openai
+- scripts/claims
+- scripts/doc-figures
+last_updated: '2026-11-24'
+---
 # OpenAI 실 연동 투입 절차
 
 > **이 문서의 목적** — API 키와 공용 Vector Store가 확보됐을 때 **무엇을 어떤 순서로 꽂고,
@@ -22,13 +44,13 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.openai.com/v1/vector_stores
 필수가 아니다(#37, 2026-09-22 판정 — 쓰기 경로까지 헤더 없이 200). 코드는 공식 SDK 와 맞춰 그대로 싣고, 부착 범위는
 `OpenAiRealBetaHeaderTest` 가 잠근다.
 
-**함께 볼 문서** — 배포 절차는 [`docs/02_architecture/backend.md`](../02_architecture/backend.md) 「배포」,
-관리자 업로드 기능 명세는 [`docs/01_specs/features.md`](./features.md) FEAT-ADMIN-002,
+**함께 볼 문서** — 배포 절차는 [`docs/spec/backend.md`](backend.md) 「배포」,
+관리자 업로드 기능 명세는 [`docs/spec/features.md`](./features.md) FEAT-ADMIN-002,
 환경변수 전량과 빠뜨렸을 때의 증상은 `backend/.env.example` 에 있다.
 
 ## 0. 현재 상태
 
-실 응답 검증(2026-09-22, #184)과 운영 투입(2026-10-06)은 끝났다 — 경위는 [CHANGELOG](../06_changelog/CHANGELOG.md).
+실 응답 검증(2026-09-22, #184)과 운영 투입(2026-10-06)은 끝났다 — 경위는 [CHANGELOG](../ops/changelog.md).
 지금 운영 모델은 `OPENAI_MODEL` 기본값(#277)이고, 키 · 스토어 ID 는 운영 서버 `backend/.env` 에만 있다.
 
 ## 1. 준비물
@@ -62,7 +84,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.openai.com/v1/vector_stores
 
 | 띄우는 방법 | 값이 들어가는 경로 |
 |-------------|--------------------|
-| **`docker compose` (권장)** | `backend/.env` 를 `env_file` 로 읽는다. DB 접속 셋은 compose 가 덮어쓰므로 루트 `.env` 의 `POSTGRES_PASSWORD` 하나만 맞추면 된다. 절차는 [`backend.md` 「배포」](../02_architecture/backend.md) |
+| **`docker compose` (권장)** | `backend/.env` 를 `env_file` 로 읽는다. DB 접속 셋은 compose 가 덮어쓰므로 루트 `.env` 의 `POSTGRES_PASSWORD` 하나만 맞추면 된다. 절차는 [`backend.md` 「배포」](backend.md) |
 | `./mvnw spring-boot:run` | **`.env` 를 읽지 않는다.** 셸에 직접 넣어야 한다 — `export $(grep -v '^#' backend/.env \| xargs)` 또는 변수를 하나씩 `export` |
 
 권장은 compose 다. DB 컨테이너가 함께 뜨므로 위 표의 `DB_*` 를 따로 준비할 필요가 없고,
@@ -254,7 +276,7 @@ cd ~/deploy && sudo docker compose logs app | grep -iE "openai|vector|관리자"
 **계획 단계에서 먼저 잴 것** : 대표 문서 몇 건을 올려 Vector Store의 실측 크기와 원본 크기의 비율을
 확인한다. 이 배율 하나가 월 비용을 한 자릿수 배 가른다. 추정으로 계산하지 않는다.
 
-토큰 사용량은 `messages.input_tokens` · `output_tokens` 에 남는다(FEAT-OPS-001). 조회 SQL 과 주의점은 `docs/01_specs/erd.md` 6절.
+토큰 사용량은 `messages.input_tokens` · `output_tokens` 에 남는다(FEAT-OPS-001). 조회 SQL 과 주의점은 `docs/spec/erd.md` 6절.
 
 ## 5. 문서를 넣는 경로
 
@@ -329,7 +351,7 @@ Vector Store 는 텍스트만 색인하므로 **그림은 따로 옮겨야 한�
 
 **운영은 직전 백엔드 이미지로 되돌린다.** 운영 compose 는 `prod` 프로필을 켜고 `AppModeGuard` 가 prod + mock 기동을
 거부하므로(#305) `APP_MODE=mock` 으로 바꾸면 백엔드가 아예 뜨지 않는다. 되돌릴 이미지(`:previous` · 손으로 남긴 `prev-<sha>`)를
-남기는 규칙은 [backend.md](../02_architecture/backend.md) 「배포」에 있다.
+남기는 규칙은 [backend.md](backend.md) 「배포」에 있다.
 
 `APP_MODE=mock` 은 **로컬 전용** 대피로다. 목업은 실 키 없이 전 경로가 동작하므로 원인을 찾을 시간을 벌 수 있다.
-compose 로 띄우는 법은 [backend.md](../02_architecture/backend.md) 「실행 모드」에 있다 — 가드를 일부러 끄는 것이라 운영에서 쓰지 않는다.
+compose 로 띄우는 법은 [backend.md](backend.md) 「실행 모드」에 있다 — 가드를 일부러 끄는 것이라 운영에서 쓰지 않는다.

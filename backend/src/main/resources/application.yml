@@ -115,7 +115,7 @@ app:
     # 정상 사용은 가끔 한 번이라 낮아도 막히지 않음
     password-change-per-minute: ${RATELIMIT_PASSWORD_CHANGE_PER_MINUTE:5}
     # 카운터 키 총량 상한. 넘으면 가장 오래 안 쓴 키부터 축출해 메모리를 유계로 둠.
-    # 축출은 곧 카운터 리셋이라는 약화가 따름 - 사유는 docs/02_architecture/overview.md 「알려진 제약」
+    # 축출은 곧 카운터 리셋이라는 약화가 따름 - 사유는 docs/spec/overview.md 「알려진 제약」
     max-keys: ${RATELIMIT_MAX_KEYS:10000}
   file:
     # 파일 저장 루트(로컬/서버 디스크). S3 교체 시 FileStorage 구현만 교체

@@ -1,7 +1,28 @@
+---
+id: spec-frontend
+title: 프론트엔드 아키텍처·스트리밍 UI·Vercel 배포
+category: spec
+summary: React 19·Vite·Tailwind SPA 의 폴더 구조, 라우팅, 상태관리, API 통신, 스트리밍 UI·첨부 UI 계약, 스타일, 오류 경계, 테스트, Vercel 배포
+keywords:
+- 프론트엔드
+- frontend
+- React
+- Vite
+- Tailwind
+- 라우팅
+- 상태관리
+- 스트리밍
+- 첨부
+- Vercel
+- 테스트
+related_files:
+- frontend/src
+last_updated: '2026-12-03'
+---
 # Frontend Architecture
 
 React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브라우저) 단일 SPA.
-전체 시스템 그림은 [overview](./overview.md), API 계약은 [api.md](../01_specs/api.md) 에 있다. 여기서는 프론트 내부 설계만 다룬다.
+전체 시스템 그림은 [overview](./overview.md), API 계약은 [api.md](api.md) 에 있다. 여기서는 프론트 내부 설계만 다룬다.
 
 ## 폴더 구조
 
@@ -133,7 +154,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
   서버에 닿지 않았을 수 있다. 200 뒤의 중단 · 끊김은 **토큰을 하나라도 받았으면** 질문을 남긴다 — 토큰 0개에서 멈추거나 끊기면(네트워크 절단 ·
   프록시 타임아웃 · 종단 이벤트 없음) 서버가 질문을 걷을 수 있어(#489) 200 전과 같이 말풍선을 걷고 아래 판정을 탄다. 서버 타임아웃(#359)은
   질문 뒤에 error 답 행을 남기므로 판정이 저장됨으로 가르고, 실패 말풍선을 겹쳐 붙이지 않는다.
-  **중단이 아닌 200 전 실패도 같은 길을 탄다**(#480). 4xx(400 · 404 · 429)는 서버가 저장 전에 거절한 것이 확실해([api.md](../01_specs/api.md) 「API-POST-005: 채팅 (SSE)」의 검증은 동기)
+  **중단이 아닌 200 전 실패도 같은 길을 탄다**(#480). 4xx(400 · 404 · 429)는 서버가 저장 전에 거절한 것이 확실해([api.md](api.md) 「API-POST-005: 채팅 (SSE)」의 검증은 동기)
   기존 대화는 묻지 않고 되돌리고, 새 대화는 아래 조건부 삭제로 빈 대화만 지운다. 기존 대화의 404 는 대화가 지워졌을 수 있어(다른 탭) 이력으로
   확인하고, 지워졌으면 목록에서 빼고 새 대화 상태로 돌아간다(「첨부 없음」도 404 라 코드만으로는 못 가른다). 401 은 판정 · 빈 대화 삭제를 건너뛴다(같은 토큰이라 다시 401).
   fetch 실패(네트워크)와 5xx 는 닿았는지 모르므로 아래처럼 묻는다 — 5xx 는 질문 저장을 커밋한 뒤에도 난다(스트림 작업 넘기기 실패 · 앞단 프록시).
@@ -159,7 +180,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
     - 기존 대화에서 확인이 서버의 질문 저장보다 먼저 처리되면 「없음」으로 판정한다 — 질문이 뒤늦게 저장되고, 되돌린 카드는 이미 쓰여
       다시 보내면 400 「이미 보낸 첨부」다. 새 대화는 조건부 삭제(#447)로 이 경합이 없다
     - 기존 대화의 마지막 메시지가 같은 글(답이 아직 저장되지 않은 직전 턴)이면 「저장됨」으로 잘못 보고 글을 되돌리지 않는다
-    - 모델이 8초 넘게 이벤트를 내지 않으면 답 없는 질문이 재확인 구간이 끝난 뒤에 걷힌다 — 서버가 질문을 걷는 것은([api.md](../01_specs/api.md) 「API-POST-005: 채팅 (SSE)」)
+    - 모델이 8초 넘게 이벤트를 내지 않으면 답 없는 질문이 재확인 구간이 끝난 뒤에 걷힌다 — 서버가 질문을 걷는 것은([api.md](api.md) 「API-POST-005: 채팅 (SSE)」)
       끊김을 알아챈 뒤이고, 알아채는 것은 다음 이벤트를 쓸 때다(아래 429 항목). 구간 안에 걷히면 글 · 카드가 입력창에 돌아오지만, 구간 뒤에 걷히면 저장됨으로 남아 질문이 보이다가 새로고침하면 없고, 글 · 첨부는 돌아오지 않으며,
       새 대화면 빈 대화가 목록에 남는다
     - 판정 구간이 재확인만큼 길어진다 — 첫 확인 왕복 + 재확인 마감 8초 + 마감 직전에 나간 확인 요청 최대 3초 + (새 대화) 조건부 삭제 재시도 왕복.
@@ -202,7 +223,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
   **마크다운 이미지(`![](url)`)도 그리지 않는다**(#359, 바깥 주소를 곧바로 불러 값이 새는 길) — 자리에는 **alt 문구만** 글자로 남긴다(#365, 이미지를 감싼 링크가 빈 링크로 남지 않게) ·
   **마크다운 링크(`[글](url)`)도 누를 수 없는 글자로 그린다**(#414, 모델 출력에 실린 바깥 주소로 한 번 클릭에 대화가 새는 길) — 글자 뒤에 ` (호스트)` 를 밝히고, 호스트를 못 읽는 값(상대 경로 · http(s) 아님)은 글자만 ·
   표는 가로 스크롤 상자 안 — 셀 폭 상한 20rem 으로 긴 셀을 줄바꿈하고, 상자는 키보드로 닿는 region(이름 「표」)이며 오른쪽에 가린 열이 남았을 때만 페이드를 그린다(#643). **사용자 메시지와 출처 스니펫은 평문 그대로**다.
-- **`Markdown` 은 `React.lazy` 로 지연 로딩한다(#417).** react-markdown · remark 묶음이 따로 청크로 빠져 로그인 화면의 첫 JS 가 그만큼 줄었다(#417 시점 실측 크기는 [CHANGELOG](../06_changelog/CHANGELOG.md) 10-22 #417). 청크가 오기 전 답변 자리는 `<Suspense>` fallback 으로 같은 글을 평문(`whitespace-pre-wrap`)으로 보인다. **청크를 못 받으면(재배포로 옛 청크가 사라짐 · 망 끊김) 평문으로 물러선다** — 그대로 두면 lazy 의 오류가 최상위 ErrorBoundary 까지 가 앱 전체가 오류 화면이 된다. `ChatPage` 가 로그인 뒤 청크를 미리 받아 둔다.
+- **`Markdown` 은 `React.lazy` 로 지연 로딩한다(#417).** react-markdown · remark 묶음이 따로 청크로 빠져 로그인 화면의 첫 JS 가 그만큼 줄었다(#417 시점 실측 크기는 [CHANGELOG](../ops/changelog.md) 10-22 #417). 청크가 오기 전 답변 자리는 `<Suspense>` fallback 으로 같은 글을 평문(`whitespace-pre-wrap`)으로 보인다. **청크를 못 받으면(재배포로 옛 청크가 사라짐 · 망 끊김) 평문으로 물러선다** — 그대로 두면 lazy 의 오류가 최상위 ErrorBoundary 까지 가 앱 전체가 오류 화면이 된다. `ChatPage` 가 로그인 뒤 청크를 미리 받아 둔다.
 - **한국어 조사 앞의 굵게도 닫는다(#287).** 표준 강조 규칙은 닫는 `**` 앞이 문장부호 · 뒤가 글자면 굵게로 보지 않으므로
   `remark-cjk-friendly` 를 remark-gfm 뒤에 붙여 CJK 글자 옆에서만 이 규칙을 푼다.
 - **그림은 Bearer 로 받아 objectURL 로 그리고, 키별로 한 번만 받는다.** objectURL 과 404(`null`)를 모듈 캐시에 두고 회수하지 않는다 —
@@ -248,7 +269,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
 
 ## 스타일
 
-- 스타일 도구 규칙은 [CONVENTIONS](../CONVENTIONS.md) 「스타일」. **시각 규칙의 정본은 [design-system.md](./design-system.md) 다** — 라이트 하나(`dark:` · `data-theme` · `prefers-color-scheme` 금지,
+- 스타일 도구 규칙은 [CONVENTIONS](../guide/conventions.md) 「스타일」. **시각 규칙의 정본은 [design-system.md](./design-system.md) 다** — 라이트 하나(`dark:` · `data-theme` · `prefers-color-scheme` 금지,
   `src/theme-tokens.test.ts` 가 막는다) · 색 토큰과 리터럴 허용 자리 · 모션 · 서체 · 답변 배경 · 사이드바 폭 · 로고.
 
 ### 화면 골격
@@ -280,7 +301,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4. 반응형 웹(PC·모바일 브
 
 ## 테스트
 
-도구와 테스트 파일을 두는 자리는 [CONVENTIONS](../CONVENTIONS.md) 「테스트」가 정본이다.
+도구와 테스트 파일을 두는 자리는 [CONVENTIONS](../guide/conventions.md) 「테스트」가 정본이다.
 케이스 수 하한은 `scripts/case-floors.env` 의 `FRONTEND_MIN` 이 잠근다 - **실측값이 정본이라 여기 숫자를 적지 않는다.**
 
 ## 배포 (Vercel)

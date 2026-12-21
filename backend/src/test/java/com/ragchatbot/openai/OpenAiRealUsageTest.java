@@ -16,7 +16,7 @@ import com.ragchatbot.openai.OpenAiService.Stage;
  * 완료 이벤트의 사용량 파싱 (FEAT-OPS-001 · TC-OPS-001~002).
  *
  * <p>캔드 스트림으로만 검증함 - 실 응답의 필드명 대조는 CI 가 할 수 없고
- * {@code docs/01_specs/live-integration.md} 의 수동 절차가 담당함(가정 목록에 적혀 있음).
+ * {@code docs/spec/live-integration.md} 의 수동 절차가 담당함(가정 목록에 적혀 있음).
  */
 class OpenAiRealUsageTest {
 
