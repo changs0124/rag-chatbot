@@ -8,7 +8,7 @@
 # 무엇을 못 잡나
 #   - 표에 없는 라이브러리. 검사 대상을 늘리려면 NAMES 에 줄을 추가한다
 #   - 이름 없이 숫자만 적힌 서술("4.1 로 올렸다"). 이름에 붙어 있어야 잡는다
-#   - `docs/ops/changelog.md` — 이력 서술이라 당시 값이 맞다. 일부러 제외한다
+#   - `docs/ops/changelog.md` · `changelog-archive.md` — 이력 서술이라 당시 값이 맞다. 일부러 제외한다
 #   - 버전을 아예 안 적은 서술("Spring Boot + Java 17" 의 Spring Boot). 없는 주장은 틀릴 수 없다
 #   - 버전이 아닌 목록형 서술(CI 잡 목록 · 게이트 목록) — 이름 + 숫자만 본다(#172)
 #
@@ -106,7 +106,7 @@ while IFS='|' read -r name actual; do
 
 	# docs/ 와 README.md 에서 "<이름> <숫자>" 를 찾음. CHANGELOG 는 이력이라 제외
 	hits="$(grep -rHnoE "${name}[[:space:]]+v?[0-9]+(\.[0-9]+)*" docs README.md \
-		--exclude=changelog.md 2>/dev/null || true)"
+		--exclude=changelog.md --exclude=changelog-archive.md 2>/dev/null || true)"
 	[ -n "$hits" ] || continue
 
 	while IFS= read -r hit; do
