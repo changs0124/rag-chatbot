@@ -378,8 +378,8 @@ public class OpenAiRealService implements OpenAiService {
 	/**
 	 * 본문을 쓰면서 이미지 표식 자리에 data URL(base64)을 파일에서 바로 흘려 넣음(#552).
 	 *
-	 * <p><b>왜 문자열로 만들지 않는가</b> — 전에는 data URL 문자열을 본문 map 에 넣어 보냈는데, 그 map 을 스트림이
-	 * 끝날 때까지 쥐고 있었다. 10MB x 5장이면 요청 하나가 66.7MB 를 스트림 내내 들고, 만드는 순간에는 원본 ·
+	 * <p><b>왜 문자열로 만들지 않는가</b> — data URL 문자열을 본문 map 에 넣으면 그 map 을 스트림이
+	 * 끝날 때까지 쥔다. 10MB x 5장이면 요청 하나가 66.7MB 를 스트림 내내 들고, 만드는 순간에는 원본 ·
 	 * 인코딩 배열 · 문자열 · 이어 붙인 문자열이 장마다 겹친다. 운영 힙(약 643MB)에서 그런 채팅 8개가 동시에 돌면
 	 * OOM 이었고, ExitOnOutOfMemoryError 라 JVM 이 내려가 다른 스트림까지 끊긴다(실측 .issue/552/evidence).
 	 * 흘려 보내면 요청 하나가 쥐는 것은 첨부 크기와 무관한 버퍼뿐이라, 동시 스트림 상한(기본 16, CHAT_MAX_CONCURRENT_STREAMS)을 꽉 채워도 힙이
@@ -499,7 +499,7 @@ public class OpenAiRealService implements OpenAiService {
 					completed = true;
 				} else if ("error".equals(type)) {
 					// 크레딧 소진은 HTTP 200 으로 열린 스트림에 error → response.failed 로 온다(#536).
-					// 사유는 error 안에 실려 왔지만 문서에는 이벤트 맨 위에 두는 모양도 있어 둘 다 읽는다(리뷰 지적)
+					// 사유는 error 안에 실려 왔지만 문서에는 이벤트 맨 위에 두는 모양도 있어 둘 다 읽는다
 					JsonNode error = ev.path("error");
 					failure = failureOf(error.isObject() ? error : ev);
 				} else if ("response.failed".equals(type) && failure == null) {
@@ -530,7 +530,7 @@ public class OpenAiRealService implements OpenAiService {
 	 * credit_balance_exhausted, type 이 insufficient_quota 로 온다. 다시 시도해도 같아 오류로 둔다(#479 와 같은 판단)
 	 */
 	private static String failureOf(JsonNode error) {
-		// 사유 칸이 다 비면 null - 「code= type= message=」 는 예전 문구보다 헷갈린다(리뷰 지적)
+		// 사유 칸이 다 비면 null - 「code= type= message=」 는 아무것도 알려 주지 않는다
 		if (error.path("code").asString("").isEmpty() && error.path("type").asString("").isEmpty()
 				&& error.path("message").asString("").isEmpty()) {
 			return null;

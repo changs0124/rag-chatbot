@@ -37,7 +37,7 @@ class ConversationDeleteIfEmptyTest extends AbstractPgIntegrationTest {
 
 	/**
 	 * 다른 요청이 행 잠금에서 기다리기 시작할 때까지 기다린다 - 고정 sleep 은 요청이 잠금에 닿기 전에 지나가도 통과해,
-	 * 「기다렸다가」를 증명하지 못한다(리뷰 지적). 같은 계정의 세션이라 런타임 계정으로도 보인다
+	 * 「기다렸다가」를 증명하지 못한다. 같은 계정의 세션이라 런타임 계정으로도 보인다
 	 */
 	private void awaitLockWait() throws InterruptedException {
 		for (int i = 0; i < 100; i++) {
@@ -116,7 +116,7 @@ class ConversationDeleteIfEmptyTest extends AbstractPgIntegrationTest {
 	 * 삭제가 먼저 잠근 사이에 도착한 채팅은 기다렸다가 404 - 아무것도 저장하지 않는다.
 	 *
 	 * <p>채팅 준비의 소유 확인이 잠그지 않으면 확인을 통과한 뒤 질문 삽입이 외래 키에서 기다리다가, 삭제가 커밋되면
-	 * 외래 키 위반(500)으로 끝났다(리뷰 지적 - 이 테스트가 그 잠금을 지킨다).
+	 * 외래 키 위반(500)으로 끝났다(이 테스트가 그 잠금을 지킨다).
 	 */
 	@Test
 	void chat_racing_a_delete_that_holds_the_lock_gets_404() throws Exception {
