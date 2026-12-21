@@ -44,15 +44,14 @@ last_updated: '2026-12-21'
 | [Backend](../spec/backend.md) | 레이어 · 인증 · SSE 계약 · 유량 제어 · 배포 |
 | [디자인 시스템](../spec/design-system.md) | 색 토큰 · 타이포 · 모션 · 컴포넌트 규칙 |
 | [Conventions](./conventions.md) | 코드 스타일 & 패턴 규칙 |
-| [Feedback](../ops/feedback.md) | 다건 수정 요청을 모아 한 번에 전달 |
 | [Current Tasks](../ops/tasks/current-sprint.md) | 지켜보는 것(드문 관측) · 다음 후보 — 진행 중 작업은 GitHub 이슈 |
 | [Backlog](../ops/tasks/backlog.md) | 코드베이스에서 확인된 미결 항목 |
 | [Changelog](../ops/changelog.md) | 변경 이력 |
 
 **정본 위치** — `REQ-` 는 요구사항정의서, `FEAT-` 는 기능명세서, `API-` 는 API 명세서,
-테이블·컬럼은 ERD 가 정본이다. 이슈(`#NNN`)의 정본은 GitHub Issues 다. 기능이 늘면 새 파일을 만들지 않고 해당 문서에 병합한다.
+테이블·컬럼은 ERD 가 정본이다. 이슈(`#NNN`)의 정본은 GitHub Issues 다. 피드백·수정 요청도 GitHub 이슈로 등록한다. 기능이 늘면 새 파일을 만들지 않고 해당 문서에 병합한다.
 
-**폴더** : `guide/`(작업 규칙 · 이 개요) · `spec/`(명세 · 구조) · `ops/`(작업 형식 · 태스크 · 피드백 · 변경 이력) 셋만 둔다(#744, docs-tidy 형식).
+**폴더** : `guide/`(작업 규칙 · 이 개요) · `spec/`(명세 · 구조) · `ops/`(작업 형식 · 태스크 · 변경 이력) 셋만 둔다(#744, docs-tidy 형식).
 문서마다 머리말(id · title · category · summary · keywords · related_files · last_updated)을 달고, 루트 [INDEX.md](../../INDEX.md) 는 머리말에서 생성한다.
 쓸 것이 생기면 새 폴더를 만들지 말고 이 셋 중 맞는 곳에 넣는다.
 
