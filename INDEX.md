@@ -42,13 +42,6 @@ docs:
   - 릴리스
   - 롤백
   - 케이스 하한
-- path: docs/ops/feedback.md
-  title: 피드백 모음·여러 건 수정 요청 전달
-  summary: 여러 건의 수정 요청을 한 번에 적어 전달하는 파일의 작성 가이드와 목록
-  keywords:
-  - 피드백
-  - feedback
-  - 수정 요청
 - path: docs/ops/tasks/backlog.md
   title: 백로그·미결 항목
   summary: 코드베이스에서 확인했지만 아직 착수하지 않은 미결 항목과 문의가 예상되는 미구현 항목 기록
