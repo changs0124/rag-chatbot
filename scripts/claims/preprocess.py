@@ -192,6 +192,7 @@ def claims_to_md(xlsx, terms):
     # 두 집합의 합 - recs 순서를 지키고 겹치는 건은 한 번만
     either = {id(r) for r in by_alarm.get("AL.2144", []) + with_uu}
     with_2144_or_uu = [r for r in recs if id(r) in either]
+    n_2144 = len(by_alarm.get("AL.2144", []))
 
     dates = sorted(r["입고일자"] for r in recs if isinstance(r["입고일자"], dt.datetime))
     usage = [r["사용일"] for r in recs if isinstance(r["사용일"], (int, float))]
@@ -320,7 +321,10 @@ def claims_to_md(xlsx, terms):
         # AL.2144 만의 줄을 합집합 바로 곁에 둔다 - 이 절만 검색되면 모델이 합집합 건수를 AL.2144 건수로 읽었다(#267)
         *breakdown({"장비 알람 `AL.2144` 만(드라이브 표시 UU 제외)": by_alarm.get("AL.2144", [])}),
         *breakdown({"드라이브 표시 `UU`(`AL1-UU` · `ALP-UU` · `AL 1_UU` 등 표기 무관)가 나온 클레임": with_uu,
-                    "저전압 계열 전체 — 장비 알람 `AL.2144` 와 드라이브 표시 `UU` 중 하나라도 나온 클레임(합집합). `AL.2144` 만의 건수는 위 알람 코드 표": with_2144_or_uu}, by_name=True), "",
+                    # 두 수의 관계를 줄 안에 풀어 쓴다 - 「`AL.2144` 만의 건수는 위 알람 코드 표 : 143건」으로 이어져
+                    # 모델이 143 을 AL.2144 건수로 읽었다(운영 QA 8/23 · #758)
+                    f"저전압 계열 전체(`AL.2144` 클레임 {n_2144}건 + `AL.2144` 없이 드라이브 표시 `UU` 만 나온 클레임 "
+                    f"{len(with_2144_or_uu) - n_2144}건을 더한 합계)": with_2144_or_uu}, by_name=True), "",
         "## 클레임 상세", "",
         "각 줄 앞의 `[클레임 N]` 은 그 줄이 어느 클레임의 것인지다. 검색 조각이 클레임 중간에서 잘려도 줄마다 출처가 남게 붙였다.", "",
     ]
