@@ -309,7 +309,9 @@ cd ~/deploy && sudo docker compose logs app | grep -iE "openai|vector|관리자"
 Vector Store 는 텍스트만 색인하므로 **그림은 따로 옮겨야 한다.** 원본 PDF 를 그대로 올리면 그림은 버려진다.
 
 1. 전처리 — `python scripts/doc-figures/preprocess.py <원본 PDF> <출력 폴더> --prefix tm`
-   (PyMuPDF 필요). 출력 폴더에 `<원본 이름>.md` · `figures/<key>.png` · `figures/manifest.json` 이 나온다
+   (PyMuPDF 필요). 출력 폴더에 `<원본 이름>.md` · `figures/<key>.png` · `figures/manifest.json` 이 나온다.
+   **사용자 파라미터 일람표와 서보 드라이브 사양표는 한 항목을 한 줄로** 쓴다(「터릿 및 매거진용 서보 드라이브 사용자 파라미터 07번 기구부 SIDE 기어비 : 초기값 1200 · 설정 범위 1~9999 · 단위 POST」).
+   칸마다 줄이 갈리면 번호 · 이름 · 값의 관계가 조각에서 사라진다(#759 — 검색 순위 21~30위 또는 50위 밖 → 1~3위. 직접 호출(2026-12-22, 운영 스토어 대 임시 스토어) : 터릿 6개 번호 초기값 42 → 48/48, 표고 · 진동 15 → 20/20, ATC 46/46 · 배터리 회귀 없음. 교체 뒤 운영 앱 초기값 48/48 · 표고 20/20)
 2. Markdown 을 위 경로(관리 화면 업로드)로 올린다. **같은 문서의 이전 버전은 먼저 지운다** — 둘 다 남으면
    표식 없는 옛 청크가 검색에 섞여 그림이 덜 나온다
 3. `figures/*.png` 를 서버의 배포 디렉터리 `doc-figures/` 에 복사한다(compose 가 `/data/doc-figures` 로 읽기 전용 마운트).
