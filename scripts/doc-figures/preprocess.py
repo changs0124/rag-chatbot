@@ -124,6 +124,40 @@ def figure_regions(page, lines):
     return regions
 
 
+def table_rows(table, part):
+    """일람표 · 사양표를 한 항목 한 줄로 쓴다. 그 밖의 표는 None(칸마다 한 줄인 본문 그대로)
+
+    칸마다 줄이 갈리면 조각 안에서 번호 · 이름 · 값의 관계가 사라져 검색 순위가 20위 밖으로 밀렸다(#759).
+    터릿과 ATC 의 일람표는 번호와 이름이 거의 같아 줄마다 Part 이름을 붙인다.
+    """
+    rows = [[clean((c or "").replace("\n", " ")) for c in r] for r in table.extract()]
+    if rows[0][:2] == ["No.", "명칭"]:
+        # 범위 · 값 · 단위 · 비고의 열 자리. 94쪽 표는 머리칸이 갈라져 있어 값이 머리글 왼쪽 칸에 들어간다
+        at = (0, 1, 2, 5, 8, 9) if table.col_count == 10 else range(6)
+        items = [[r[k] for k in at] for r in rows if re.match(r"\d", r[0])]
+        for prev, cur in zip(items, items[1:]):
+            # 「10~9999」의 끝 자리가 칸을 넘쳐 다음 행 앞에 붙는다(78 · 85번)
+            if m := re.match(r"(\d) (\d+ ?~.*)", cur[2]):
+                prev[2], cur[2] = prev[2] + m[1], m[2]
+        value = "출하값(초기값)" if "출하값" in rows[0] else "초기값"
+        out = []
+        for no, name, span, val, unit, note in items:
+            span = re.sub(r"(?<=\d) (?=\d)", "", span)
+            facts = [(value, val), ("설정 범위", span), ("단위", unit), ("비고", note)]
+            out.append(f"{part} 사용자 파라미터 {no}번 {name} : " + (" · ".join(f"{k} {v}" for k, v in facts if v) or "값 없음"))
+        return out
+    if len(rows) > 1 and rows[1][0] == "적용 모터 용량":
+        small, large = (c for c in rows[1][1:] if c)
+        out, item = [f"서보 드라이브 사양 적용 모터 용량 : {small} / {large}"], ""
+        for r in rows[2:]:
+            item, vals = r[0] or item, [c for c in r[1:] if c]
+            if len(vals) == 2 and r[3] and r[5]:
+                vals = [f"{vals[0]} ({small} 용) / {vals[1]} ({large} 용)"]
+            out.append(f"서보 드라이브 사양 {item} : {' '.join(vals)}")
+        return out
+    return None
+
+
 def convert(pdf_path, out_dir, prefix):
     doc = pymupdf.open(pdf_path)
     fig_dir = out_dir / "figures"
@@ -184,9 +218,16 @@ def convert(pdf_path, out_dir, prefix):
         out += [f"## {heading} (PDF {no}쪽)", ""]
         if len(starts.get(no, [])) > 1:
             out += ["이 쪽에서 시작하는 절 : " + " · ".join(t for _, t, _ in starts[no]), ""]
+        part = re.sub(r"^Part \d+ ", "", path.get(1, ""))
+        tables = [(pymupdf.Rect(t.bbox), rows) for t in page.find_tables().tables if (rows := table_rows(t, part))]
         out += slots.get(-1, [])
-        for j, (_, text, _) in enumerate(body):
-            out.append(text)
+        for j, (b, text, _) in enumerate(body):
+            hit = next((t for t in tables if inside_of(t[0], b)), None)
+            if hit:
+                out += hit[1]  # 표의 첫 줄 자리에 한 번만 쓰고 나머지 칸은 버린다
+                hit[1].clear()
+            else:
+                out.append(text)
             out += slots.get(j, [])
         out.append("")
 
