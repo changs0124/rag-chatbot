@@ -1,0 +1,3 @@
+OK - high 이상 0건, 모두 기한 안의 예외
+exit=0
+jsdom 29.1.1 / parse5 8.1.1
